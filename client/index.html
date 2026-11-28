@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,46 +35,55 @@
             </div>
 
             <button id="shootBtn">SHOOT</button>
-
             <div class="camera-hint">DRAG TO LOOK AROUND</div>
             <div class="status">NEON CITY • SURVIVAL</div>
         </section>
     </main>
 
     <script type="module">
-        import { createWorld } from "./world/world.js";
-
         const container = document.getElementById("world");
-        container.innerHTML = "";
 
-        const game = createWorld(container);
+        try {
+            const { createWorld } = await import("./world/world.js");
+            container.innerHTML = "";
 
-        document.getElementById("shootBtn").addEventListener("pointerdown", event => {
-            event.preventDefault();
-            game.shoot();
-        });
+            const game = createWorld(container);
 
-        document.querySelectorAll("[data-key]").forEach(button => {
-            const key = button.dataset.key;
-
-            function press() {
-                window.dispatchEvent(new KeyboardEvent("keydown", { key }));
-            }
-
-            function release() {
-                window.dispatchEvent(new KeyboardEvent("keyup", { key }));
-            }
-
-            button.addEventListener("pointerdown", event => {
+            document.getElementById("shootBtn").addEventListener("pointerdown", event => {
                 event.preventDefault();
-                button.setPointerCapture(event.pointerId);
-                press();
+                game.shoot();
             });
 
-            button.addEventListener("pointerup", release);
-            button.addEventListener("pointercancel", release);
-            button.addEventListener("lostpointercapture", release);
-        });
+            document.querySelectorAll("[data-key]").forEach(button => {
+                const key = button.dataset.key;
+
+                function press() {
+                    window.dispatchEvent(new KeyboardEvent("keydown", { key }));
+                }
+
+                function release() {
+                    window.dispatchEvent(new KeyboardEvent("keyup", { key }));
+                }
+
+                button.addEventListener("pointerdown", event => {
+                    event.preventDefault();
+                    button.setPointerCapture(event.pointerId);
+                    press();
+                });
+
+                button.addEventListener("pointerup", release);
+                button.addEventListener("pointercancel", release);
+                button.addEventListener("lostpointercapture", release);
+            });
+        } catch (error) {
+            console.error("NEON BATTLE ERROR:", error);
+            container.innerHTML =
+                '<div style="color:white;padding:20px;text-align:center;">' +
+                '<h2>3D WORLD ERROR</h2><p></p></div>';
+            container.querySelector("p").textContent =
+                error.name + ": " + error.message;
+        }
     </script>
 </body>
 </html>
+
