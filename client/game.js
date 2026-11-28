@@ -8,13 +8,16 @@ const player = {
     x: 300,
     y: 200,
     size: 15,
-    speed: 4
+    speed: 4,
+    health: 100
 };
 
 let keys = {};
 let bullets = [];
 let enemies = [];
 let score = 0;
+let gameOver = false;
+let lastDamage = 0;
 
 function spawnEnemy() {
     enemies.push({
@@ -25,9 +28,27 @@ function spawnEnemy() {
     });
 }
 
-for (let i = 0; i < 5; i++) spawnEnemy();
+function resetGame() {
+    player.x = 300;
+    player.y = 200;
+    player.health = 100;
+    bullets = [];
+    enemies = [];
+    score = 0;
+    gameOver = false;
+    lastDamage = 0;
+
+    for (let i = 0; i < 5; i++) spawnEnemy();
+}
+
+resetGame();
 
 function shoot(e) {
+    if (gameOver) {
+        resetGame();
+        return;
+    }
+
     const rect = canvas.getBoundingClientRect();
 
     const targetX = (e.clientX - rect.left) * canvas.width / rect.width;
@@ -48,7 +69,7 @@ function shoot(e) {
 canvas.addEventListener("pointerdown", shoot);
 
 function drawGrid() {
-    ctx.strokeStyle = "#182044";
+    ctx.strokeStyle = "#35105c";
 
     for (let x = 0; x < 600; x += 40) {
         ctx.beginPath();
@@ -78,6 +99,8 @@ function drawPlayer() {
 }
 
 function update() {
+    if (gameOver) return;
+
     if (keys.up) player.y -= player.speed;
     if (keys.down) player.y += player.speed;
     if (keys.left) player.x -= player.speed;
@@ -104,6 +127,17 @@ function update() {
         enemy.y += dy / distance * enemy.speed;
     });
 
+    const now = Date.now();
+
+    enemies.forEach(enemy => {
+        if (Math.hypot(player.x - enemy.x, player.y - enemy.y) < 28) {
+            if (now - lastDamage > 700) {
+                player.health -= 10;
+                lastDamage = now;
+            }
+        }
+    });
+
     bullets.forEach(b => {
         enemies.forEach(enemy => {
             if (Math.hypot(b.x - enemy.x, b.y - enemy.y) < 22) {
@@ -117,6 +151,11 @@ function update() {
     enemies = enemies.filter(e => e.x !== -100);
 
     while (enemies.length < 5) spawnEnemy();
+
+    if (player.health <= 0) {
+        player.health = 0;
+        gameOver = true;
+    }
 }
 
 function draw() {
@@ -146,9 +185,37 @@ function draw() {
     });
 
     ctx.shadowBlur = 0;
+
     ctx.fillStyle = "#ffffff";
     ctx.font = "20px Arial";
     ctx.fillText("SCORE: " + score, 15, 30);
+    ctx.fillText("HEALTH: " + player.health, 430, 30);
+
+    ctx.fillStyle = "#35105c";
+    ctx.fillRect(15, 45, 160, 12);
+
+    ctx.fillStyle = player.health > 30 ? "#00ff99" : "#ff3355";
+    ctx.fillRect(15, 45, player.health * 1.6, 12);
+
+    if (gameOver) {
+        ctx.fillStyle = "rgba(5, 0, 15, 0.85)";
+        ctx.fillRect(0, 0, 600, 400);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ff44dd";
+        ctx.font = "bold 42px Arial";
+        ctx.fillText("GAME OVER", 300, 170);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "22px Arial";
+        ctx.fillText("Final Score: " + score, 300, 220);
+
+        ctx.fillStyle = "#c084fc";
+        ctx.font = "18px Arial";
+        ctx.fillText("TAP THE GAME TO RESTART", 300, 270);
+
+        ctx.textAlign = "left";
+    }
 
     requestAnimationFrame(draw);
 }
