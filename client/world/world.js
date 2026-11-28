@@ -1,4 +1,14 @@
-import * as THREE from "../vendor/three.module.js";
+return {
+    scene,
+    camera,
+    renderer,
+    player,
+    shoot,
+    setMovement(x, y) {
+        joystickX = x;
+        joystickY = y;
+    }
+};import * as THREE from "../vendor/three.module.js";
 
 export function createWorld(container) {
     const scene = new THREE.Scene();
@@ -236,6 +246,8 @@ export function createWorld(container) {
 
     // Keyboard movement
     const keys = {};
+let joystickX = 0;
+let joystickY = 0;
 
     window.addEventListener("keydown", event => {
         keys[event.key.toLowerCase()] = true;
@@ -271,7 +283,23 @@ export function createWorld(container) {
             player.position.z -= Math.sin(cameraYaw) * speed;
         }
 
-        // Enemy chase system
+        enemies.forEach(enemy => {
+// Virtual joystick movement
+if (joystickX !== 0 || joystickY !== 0) {
+    const forward = -joystickY;
+    const right = joystickX;
+
+    player.position.x += (
+        -Math.sin(cameraYaw) * forward +
+        Math.cos(cameraYaw) * right
+    ) * speed;
+
+    player.position.z += (
+        -Math.cos(cameraYaw) * forward -
+        Math.sin(cameraYaw) * right
+    ) * speed;
+}
+// Enemy chase system
         enemies.forEach(enemy => {
             const dx = player.position.x - enemy.position.x;
             const dz = player.position.z - enemy.position.z;

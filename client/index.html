@@ -1,5 +1,5 @@
 
-<!DOCTYPE html>
+<DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -25,7 +25,14 @@
                 <span>🪙 COINS: 0</span>
             </div>
 
-            <div class="movement-controls">
+                <button data-key="w">▲</button>
+    <div>
+        <button data-key="a">◀</button>
+        <button data-key="s">▼</button>
+        <button data-key="d">▶</button>
+    </div>
+</div>
+<div class="movement-controls">
                 <button data-key="w">▲</button>
                 <div>
                     <button data-key="a">◀</button>
@@ -33,7 +40,11 @@
                     <button data-key="d">▶</button>
                 </div>
             </div>
-
+<div class="movement-controls">
+    <div id="joystick">
+        <div id="joystick-knob"></div>
+    </div>
+</div>
             <button id="shootBtn">SHOOT</button>
             <div class="camera-hint">DRAG TO LOOK AROUND</div>
             <div class="status">NEON CITY • SURVIVAL</div>
@@ -83,6 +94,55 @@ container.innerHTML = "THREE.JS LOADED. CHECKING WORLD...";
 const { createWorld } = await import("./world/world.js");            container.innerHTML = "";
 
             const game = createWorld(container);
+// Virtual joystick controls
+const joystick = document.getElementById("joystick");
+const knob = document.getElementById("joystick-knob");
+
+let joystickPointer = null;
+
+function updateJoystick(event) {
+    const rect = joystick.getBoundingClientRect();
+    const maxDistance = (rect.width - knob.offsetWidth) / 2;
+
+    let x = event.clientX - (rect.left + rect.width / 2);
+    let y = event.clientY - (rect.top + rect.height / 2);
+
+    const distance = Math.hypot(x, y);
+
+    if (distance > maxDistance) {
+        x = (x / distance) * maxDistance;
+        y = (y / distance) * maxDistance;
+    }
+
+    knob.style.transform =
+        `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+
+    game.setMovement(x / maxDistance, y / maxDistance);
+}
+
+function resetJoystick() {
+    joystickPointer = null;
+    knob.style.transform = "translate(-50%, -50%)";
+    game.setMovement(0, 0);
+}
+
+joystick.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    joystickPointer = event.pointerId;
+    joystick.setPointerCapture(event.pointerId);
+    updateJoystick(event);
+});
+
+joystick.addEventListener("pointermove", event => {
+    if (event.pointerId === joystickPointer) {
+        event.preventDefault();
+        updateJoystick(event);
+    }
+});
+
+joystick.addEventListener("pointerup", resetJoystick);
+joystick.addEventListener("pointercancel", resetJoystick);
+joystick.addEventListener("lostpointercapture", resetJoystick);
 
             document.getElementById("shootBtn").addEventListener("pointerdown", event => {
                 event.preventDefault();
