@@ -44,7 +44,21 @@
         const container = document.getElementById("world");
 
         try {
-            const { createWorld } = await import("./world/world.js");
+const response = await fetch("./world/world.js", {
+    cache: "no-store"
+});
+
+if (!response.ok) {
+    throw new Error("world.js HTTP error: " + response.status);
+}
+
+const contentType = response.headers.get("content-type");
+
+if (!contentType || !contentType.includes("javascript")) {
+    throw new Error("Wrong JavaScript MIME type: " + contentType);
+}
+
+const { createWorld } = await import("./world/world.js");
             container.innerHTML = "";
 
             const game = createWorld(container);
