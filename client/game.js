@@ -4,6 +4,14 @@ const ctx = canvas.getContext("2d");
 canvas.width = 600;
 canvas.height = 400;
 
+const difficulties = {
+    Easy:       { speed: 0.7, damage: 5,  count: 3, health: 150 },
+    Medium:     { speed: 1.2, damage: 10, count: 5, health: 100 },
+    Hard:       { speed: 1.8, damage: 15, count: 7, health: 100 },
+    Extreme:    { speed: 2.5, damage: 20, count: 9, health: 100 },
+    Impossible: { speed: 3.2, damage: 25, count: 12, health: 100 }
+};
+
 const player = {
     x: 300,
     y: 200,
@@ -17,40 +25,45 @@ let bullets = [];
 let enemies = [];
 let score = 0;
 let gameOver = false;
+let gameStarted = false;
 let lastDamage = 0;
+let difficulty = "Medium";
 
 function spawnEnemy() {
+    const config = difficulties[difficulty];
+    let side = Math.floor(Math.random() * 4);
+    let x = side === 0 ? 0 : side === 1 ? 600 : Math.random() * 600;
+    let y = side === 2 ? 0 : side === 3 ? 400 : Math.random() * 400;
+
     enemies.push({
-        x: Math.random() * 550 + 25,
-        y: Math.random() * 350 + 25,
+        x, y,
         size: 13,
-        speed: 1.2
+        speed: config.speed
     });
 }
 
-function resetGame() {
+function startGame(level) {
+    difficulty = level;
+    const config = difficulties[level];
+
     player.x = 300;
     player.y = 200;
-    player.health = 100;
+    player.health = config.health;
+
     bullets = [];
     enemies = [];
     score = 0;
     gameOver = false;
+    gameStarted = true;
     lastDamage = 0;
 
-    for (let i = 0; i < 5; i++) spawnEnemy();
+    for (let i = 0; i < config.count; i++) spawnEnemy();
 }
 
-resetGame();
-
 function shoot(e) {
-    if (gameOver) {
-        resetGame();
-        return;
-    }
+    if (!gameStarted || gameOver) return;
 
     const rect = canvas.getBoundingClientRect();
-
     const targetX = (e.clientX - rect.left) * canvas.width / rect.width;
     const targetY = (e.clientY - rect.top) * canvas.height / rect.height;
 
@@ -99,7 +112,7 @@ function drawPlayer() {
 }
 
 function update() {
-    if (gameOver) return;
+    if (!gameStarted || gameOver) return;
 
     if (keys.up) player.y -= player.speed;
     if (keys.down) player.y += player.speed;
@@ -128,11 +141,12 @@ function update() {
     });
 
     const now = Date.now();
+    const config = difficulties[difficulty];
 
     enemies.forEach(enemy => {
         if (Math.hypot(player.x - enemy.x, player.y - enemy.y) < 28) {
             if (now - lastDamage > 700) {
-                player.health -= 10;
+                player.health -= config.damage;
                 lastDamage = now;
             }
         }
@@ -150,7 +164,7 @@ function update() {
 
     enemies = enemies.filter(e => e.x !== -100);
 
-    while (enemies.length < 5) spawnEnemy();
+    while (enemies.length < config.count) spawnEnemy();
 
     if (player.health <= 0) {
         player.health = 0;
@@ -158,10 +172,49 @@ function update() {
     }
 }
 
+function drawMenu() {
+    ctx.fillStyle = "rgba(8, 3, 20, 0.96)";
+    ctx.fillRect(0, 0, 600, 400);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#e7c5ff";
+    ctx.font = "bold 34px Arial";
+    ctx.fillText("NEON BATTLE", 300, 65);
+
+    ctx.fillStyle = "#c084fc";
+    ctx.font = "18px Arial";
+    ctx.fillText("SELECT DIFFICULTY", 300, 110);
+
+    const options = [
+        { name: "Easy", color: "#22ff99", y: 155 },
+        { name: "Medium", color: "#55bbff", y: 200 },
+        { name: "Hard", color: "#ffbb33", y: 245 },
+        { name: "Extreme", color: "#ff4455", y: 290 },
+        { name: "Impossible", color: "#cc66ff", y: 335 }
+    ];
+
+    options.forEach(option => {
+        ctx.fillStyle = option.color;
+        ctx.shadowColor = option.color;
+        ctx.shadowBlur = 12;
+        ctx.font = "bold 23px Arial";
+        ctx.fillText(option.name.toUpperCase(), 300, option.y);
+    });
+
+    ctx.shadowBlur = 0;
+    ctx.textAlign = "left";
+}
+
 function draw() {
     ctx.clearRect(0, 0, 600, 400);
-
     drawGrid();
+
+    if (!gameStarted) {
+        drawMenu();
+        requestAnimationFrame(draw);
+        return;
+    }
+
     update();
     drawPlayer();
 
@@ -185,40 +238,58 @@ function draw() {
     });
 
     ctx.shadowBlur = 0;
-
     ctx.fillStyle = "#ffffff";
     ctx.font = "20px Arial";
     ctx.fillText("SCORE: " + score, 15, 30);
-    ctx.fillText("HEALTH: " + player.health, 430, 30);
+    ctx.fillText("HP: " + player.health, 450, 30);
+    ctx.font = "14px Arial";
+    ctx.fillText("MODE: " + difficulty.toUpperCase(), 15, 65);
 
     ctx.fillStyle = "#35105c";
     ctx.fillRect(15, 45, 160, 12);
-
     ctx.fillStyle = player.health > 30 ? "#00ff99" : "#ff3355";
-    ctx.fillRect(15, 45, player.health * 1.6, 12);
+    ctx.fillRect(15, 45, 160 * player.health / difficulties[difficulty].health, 12);
 
     if (gameOver) {
-        ctx.fillStyle = "rgba(5, 0, 15, 0.85)";
+        ctx.fillStyle = "rgba(5, 0, 15, 0.88)";
         ctx.fillRect(0, 0, 600, 400);
 
         ctx.textAlign = "center";
         ctx.fillStyle = "#ff44dd";
         ctx.font = "bold 42px Arial";
-        ctx.fillText("GAME OVER", 300, 170);
+        ctx.fillText("GAME OVER", 300, 160);
 
         ctx.fillStyle = "#ffffff";
         ctx.font = "22px Arial";
-        ctx.fillText("Final Score: " + score, 300, 220);
+        ctx.fillText("Final Score: " + score, 300, 210);
 
         ctx.fillStyle = "#c084fc";
         ctx.font = "18px Arial";
-        ctx.fillText("TAP THE GAME TO RESTART", 300, 270);
-
+        ctx.fillText("TAP TO SELECT DIFFICULTY", 300, 265);
         ctx.textAlign = "left";
     }
 
     requestAnimationFrame(draw);
 }
+
+canvas.addEventListener("pointerdown", e => {
+    if (!gameStarted || gameOver) {
+        if (gameOver) {
+            gameStarted = false;
+            gameOver = false;
+            return;
+        }
+
+        const rect = canvas.getBoundingClientRect();
+        const y = (e.clientY - rect.top) * canvas.height / rect.height;
+
+        if (y >= 130 && y < 178) startGame("Easy");
+        else if (y >= 178 && y < 222) startGame("Medium");
+        else if (y >= 222 && y < 267) startGame("Hard");
+        else if (y >= 267 && y < 312) startGame("Extreme");
+        else if (y >= 312 && y <= 365) startGame("Impossible");
+    }
+});
 
 ["up", "down", "left", "right"].forEach(direction => {
     const button = document.getElementById(direction);
