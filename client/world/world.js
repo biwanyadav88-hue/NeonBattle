@@ -1,14 +1,4 @@
-return {
-    scene,
-    camera,
-    renderer,
-    player,
-    shoot,
-    setMovement(x, y) {
-        joystickX = x;
-        joystickY = y;
-    }
-};import * as THREE from "../vendor/three.module.js";
+import * as THREE from "../vendor/three.module.js";
 
 export function createWorld(container) {
     const scene = new THREE.Scene();
@@ -174,7 +164,7 @@ export function createWorld(container) {
 
         scene.add(enemy);
         enemies.push(enemy);
-    } 
+    }
     // Boss character
     const boss = new THREE.Group();
 
@@ -207,9 +197,9 @@ export function createWorld(container) {
     boss.position.set(0, 0, -55);
 
     scene.add(boss);
-    enemies.push(boss);   
+    enemies.push(boss);
     // Active bullets
-    const bullets = []; 
+    const bullets = [];
 // Camera
     let cameraYaw = 0;
     let cameraPitch = 0.2;
@@ -283,8 +273,7 @@ let joystickY = 0;
             player.position.z -= Math.sin(cameraYaw) * speed;
         }
 
-        enemies.forEach(enemy => {
-// Virtual joystick movement
+        // Virtual joystick movement
 if (joystickX !== 0 || joystickY !== 0) {
     const forward = -joystickY;
     const right = joystickX;
@@ -365,7 +354,7 @@ if (joystickX !== 0 || joystickY !== 0) {
                 bullet.material.dispose();
                 bullets.splice(b, 1);
             }
-        }        
+        }
 renderer.render(scene, camera);
     }
 
@@ -405,5 +394,16 @@ renderer.render(scene, camera);
         bullets.push(bullet);
     }
 
-    return { scene, camera, renderer, player, shoot };}
 
+    return {
+        scene,
+        camera,
+        renderer,
+        player,
+        shoot,
+        setMovement(x, y) {
+            joystickX = x;
+            joystickY = y;
+        }
+    };
+}

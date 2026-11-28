@@ -1,5 +1,5 @@
 
-<DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -19,36 +19,22 @@
         </section>
 
         <section class="game-hud">
-            <div class="stats">
-                <span>❤️ HEALTH: 100</span>
-                <span>⭐ SCORE: 0</span>
-                <span>🪙 COINS: 0</span>
-            </div>
+    <div class="stats">
+        <span>❤️ HEALTH: 100</span>
+        <span>⭐ SCORE: 0</span>
+        <span>🪙 COINS: 0</span>
+    </div>
 
-                <button data-key="w">▲</button>
-    <div>
-        <button data-key="a">◀</button>
-        <button data-key="s">▼</button>
-        <button data-key="d">▶</button>
+    <div class="movement-controls">
+        <div id="joystick">
+            <div id="joystick-knob"></div>
+        </div>
     </div>
-</div>
-<div class="movement-controls">
-                <button data-key="w">▲</button>
-                <div>
-                    <button data-key="a">◀</button>
-                    <button data-key="s">▼</button>
-                    <button data-key="d">▶</button>
-                </div>
-            </div>
-<div class="movement-controls">
-    <div id="joystick">
-        <div id="joystick-knob"></div>
-    </div>
-</div>
-            <button id="shootBtn">SHOOT</button>
-            <div class="camera-hint">DRAG TO LOOK AROUND</div>
-            <div class="status">NEON CITY • SURVIVAL</div>
-        </section>
+
+    <button id="shootBtn">SHOOT</button>
+    <div class="camera-hint">DRAG TO LOOK AROUND</div>
+    <div class="status">NEON CITY • SURVIVAL</div>
+</section>
     </main>
 
     <script type="module">
