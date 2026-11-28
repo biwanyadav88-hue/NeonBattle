@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NEON BATTLE</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>NEON BATTLE</h1>
+        <p>ONLINE ARENA</p>
+    </header>
+
+    <main>
+        <section id="mainMenu" class="panel">
+            <h2>MAIN MENU</h2>
+            <button id="playBtn" class="menu-btn">▶ PLAY GAME</button>
+            <button id="settingsBtn" class="menu-btn">⚙ SETTINGS</button>
+            <button id="scoresBtn" class="menu-btn">🏆 HIGH SCORES</button>
+            <button id="skinsBtn" class="menu-btn">🎨 PLAYER SKINS</button>
+            <button id="multiplayerBtn" class="menu-btn">🌐 MULTIPLAYER</button>
+        </section>
+
+        <section id="difficultyMenu" class="panel hidden">
+            <h2>SELECT DIFFICULTY</h2>
+            <button class="menu-btn difficulty" data-level="Easy">🟢 EASY</button>
+            <button class="menu-btn difficulty" data-level="Medium">🔵 MEDIUM</button>
+            <button class="menu-btn difficulty" data-level="Hard">🟠 HARD</button>
+            <button class="menu-btn difficulty" data-level="Extreme">🔴 EXTREME</button>
+            <button class="menu-btn difficulty" data-level="Impossible">🟣 IMPOSSIBLE</button>
+            <button class="back-btn" data-back="mainMenu">← BACK</button>
+        </section>
+
+        <section id="settingsPanel" class="panel hidden">
+            <h2>SETTINGS</h2>
+            <label class="setting-row">
+                Sound effects
+                <input type="checkbox" id="soundToggle" checked>
+            </label>
+            <label class="setting-row">
+                Volume
+                <input type="range" id="volumeControl" min="0" max="100" value="50">
+            </label>
+            <button class="back-btn" data-back="mainMenu">← BACK</button>
+        </section>
+
+        <section id="scoresPanel" class="panel hidden">
+            <h2>🏆 HIGH SCORES</h2>
+            <div id="highScores">No scores yet!</div>
+            <button class="back-btn" data-back="mainMenu">← BACK</button>
+        </section>
+
+        <section id="skinsPanel" class="panel hidden">
+            <h2>PLAYER SKINS</h2>
+            <button class="menu-btn skin" data-skin="#00ffff">CYAN</button>
+            <button class="menu-btn skin" data-skin="#c084fc">PURPLE</button>
+            <button class="menu-btn skin" data-skin="#00ff99">GREEN</button>
+            <button class="menu-btn skin" data-skin="#ff5577">PINK</button>
+            <button class="back-btn" data-back="mainMenu">← BACK</button>
+        </section>
+
+        <section id="multiplayerPanel" class="panel hidden">
+            <h2>🌐 MULTIPLAYER</h2>
+            <p>ONLINE MULTIPLAYER</p>
+            <p>Coming soon! The online server still needs to be connected.</p>
+            <button class="back-btn" data-back="mainMenu">← BACK</button>
+        </section>
+
+        <section id="gameScreen" class="hidden">
+            <canvas id="game"></canvas>
+
+            <div id="controls">
+                <button id="up">▲</button>
+                <button id="left">◀</button>
+                <button id="down">▼</button>
+                <button id="right">▶</button>
+            </div>
+
+            <button id="menuBtn" class="back-btn">MAIN MENU</button>
+        </section>
+    </main>
+
+    <script src="game.js?v=3"></script>
+</body>
+</html>
