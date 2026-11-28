@@ -58,10 +58,26 @@ if (!contentType || !contentType.includes("javascript")) {
     throw new Error("Wrong JavaScript MIME type: " + contentType);
 }
 
-container.innerHTML = "CHECKING THREE.JS...";
+
+container.innerHTML = "CHECKING THREE.JS FILE...";
+
+const threeResponse = await fetch("./vendor/three.module.js", {
+    cache: "no-store"
+});
+
+if (!threeResponse.ok) {
+    throw new Error("Three.js HTTP error: " + threeResponse.status);
+}
+
+const threeType = threeResponse.headers.get("content-type");
+
+if (!threeType || !threeType.includes("javascript")) {
+    throw new Error("Three.js MIME type: " + threeType);
+}
+
+container.innerHTML = "THREE.JS FILE FOUND. TESTING IMPORT...";
 
 await import("./vendor/three.module.js");
-
 container.innerHTML = "THREE.JS LOADED. CHECKING WORLD...";
 
 const { createWorld } = await import("./world/world.js");            container.innerHTML = "";
