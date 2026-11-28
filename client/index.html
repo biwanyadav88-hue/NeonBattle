@@ -58,8 +58,13 @@ if (!contentType || !contentType.includes("javascript")) {
     throw new Error("Wrong JavaScript MIME type: " + contentType);
 }
 
-const { createWorld } = await import("./world/world.js");
-            container.innerHTML = "";
+container.innerHTML = "CHECKING THREE.JS...";
+
+await import("./vendor/three.module.js");
+
+container.innerHTML = "THREE.JS LOADED. CHECKING WORLD...";
+
+const { createWorld } = await import("./world/world.js");            container.innerHTML = "";
 
             const game = createWorld(container);
 
