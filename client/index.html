@@ -20,10 +20,20 @@
 
         <section class="game-hud">
     <div class="stats">
-        <span>❤️ HEALTH: 100</span>
-        <span>⭐ SCORE: 0</span>
-        <span>🪙 COINS: 0</span>
-    </div>
+            <span id="healthDisplay">HEALTH: 100</span>
+            <span id="scoreDisplay">SCORE: 0</span>
+            <span id="coinsDisplay">COINS: 0</span>
+        </div>
+
+        <div id="waveDisplay">WAVE 1 | PREPARING</div>
+
+        <div id="bossHealth" hidden>
+            <div id="bossName">BOSS</div>
+            <div id="bossHealthTrack">
+                <div id="bossHealthFill"></div>
+            </div>
+            <div id="bossHealthText">350 / 350</div>
+        </div>
 
     <div class="movement-controls">
         <div id="joystick">

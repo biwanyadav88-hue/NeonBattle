@@ -73,6 +73,22 @@ export function createWorld(container) {
         0x17102b
     ];
 
+    const windowMaterials = [
+        new THREE.MeshBasicMaterial({ color: 0x00d9ff }),
+        new THREE.MeshBasicMaterial({ color: 0xa855f7 }),
+        new THREE.MeshBasicMaterial({ color: 0xffbb55 })
+    ];
+
+    const lampPoleMaterial = new THREE.MeshStandardMaterial({
+        color: 0x303747,
+        metalness: 0.6,
+        roughness: 0.7
+    });
+
+    const lampGlowMaterial = new THREE.MeshBasicMaterial({
+        color: 0x9eeeff
+    });
+
     for (let i = 0; i < 65; i++) {
         const width = 4 + Math.random() * 5;
         const height = 8 + Math.random() * 25;
@@ -96,108 +112,479 @@ export function createWorld(container) {
             (Math.random() - 0.5) * 270
         );
 
+        // Glowing windows facing the road
+        const windowX = building.position.x - side * (width / 2 + 0.04);
+
+        for (let y = 2.2; y < height - 1; y += 3.2) {
+            for (const zOffset of [-depth * 0.22, depth * 0.22]) {
+                const window = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.06, 0.85, 0.65),
+                    windowMaterials[Math.floor(Math.random() * windowMaterials.length)]
+                );
+
+                window.position.set(
+                    windowX,
+                    y,
+                    building.position.z + zOffset
+                );
+
+                scene.add(window);
+            }
+        }
+
         scene.add(building);
     }
 
-    // Player
+
+    // Neon street lamps along both sides of the road
+    for (let z = -120; z <= 120; z += 30) {
+        for (const side of [-1, 1]) {
+            const pole = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.09, 0.13, 5.5, 6),
+                lampPoleMaterial
+            );
+
+            pole.position.set(side * 8.5, 2.75, z);
+            scene.add(pole);
+
+            const lamp = new THREE.Mesh(
+                new THREE.SphereGeometry(0.24, 8, 6),
+                lampGlowMaterial
+            );
+
+            lamp.position.set(side * 8.5, 5.55, z);
+            scene.add(lamp);
+        }
+    }
+
+    // Detailed 3D Soldier Character
     const player = new THREE.Group();
 
-    const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.45, 0.55, 1.5, 8),
-        new THREE.MeshStandardMaterial({
-            color: 0x00ffff,
-            emissive: 0x004455
-        })
+    const armor = new THREE.MeshStandardMaterial({
+        color: 0x263747, roughness: 0.8, metalness: 0.35
+    });
+    const darkArmor = new THREE.MeshStandardMaterial({
+        color: 0x101923, roughness: 0.85
+    });
+    const metal = new THREE.MeshStandardMaterial({
+        color: 0x687989, metalness: 0.65, roughness: 0.4
+    });
+    const cloth = new THREE.MeshStandardMaterial({
+        color: 0x384b42, roughness: 1
+    });
+    const skin = new THREE.MeshStandardMaterial({
+        color: 0xc58e70, roughness: 0.9
+    });
+    const neon = new THREE.MeshStandardMaterial({
+        color: 0x00d9ff, emissive: 0x004455
+    });
+
+    function soldierPart(geometry, material, x, y, z, parent = player) {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        parent.add(mesh);
+        return mesh;
+    }
+
+    // Boots and legs
+    const leftLeg = new THREE.Group();
+    leftLeg.position.set(-0.23, 0.9, 0);
+    player.add(leftLeg);
+
+    const rightLeg = new THREE.Group();
+    rightLeg.position.set(0.23, 0.9, 0);
+    player.add(rightLeg);
+
+    for (const leg of [leftLeg, rightLeg]) {
+        soldierPart(
+            new THREE.BoxGeometry(0.32, 0.62, 0.36),
+            cloth, 0, -0.28, 0, leg
+        );
+
+        soldierPart(
+            new THREE.BoxGeometry(0.34, 0.22, 0.43),
+            darkArmor, 0, -0.68, -0.04, leg
+        );
+
+        soldierPart(
+            new THREE.BoxGeometry(0.37, 0.16, 0.5),
+            darkArmor, 0, -0.82, -0.09, leg
+        );
+
+        soldierPart(
+            new THREE.BoxGeometry(0.35, 0.22, 0.38),
+            armor, 0, -0.02, 0, leg
+        );
+    }
+
+    // Waist and torso
+    soldierPart(
+        new THREE.BoxGeometry(0.85, 0.28, 0.48),
+        darkArmor, 0, 0.91, 0
     );
 
-    body.position.y = 1;
-    player.add(body);
-
-    const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.4, 8, 8),
-        new THREE.MeshStandardMaterial({ color: 0xc084fc })
+    soldierPart(
+        new THREE.BoxGeometry(0.92, 0.9, 0.5),
+        cloth, 0, 1.39, 0
     );
 
-    head.position.y = 2;
-    player.add(head);
+    // Tactical armored vest
+    soldierPart(
+        new THREE.BoxGeometry(0.9, 0.72, 0.19),
+        armor, 0, 1.42, -0.27
+    );
+
+    // Chest armor plates
+    soldierPart(
+        new THREE.BoxGeometry(0.34, 0.25, 0.07),
+        metal, -0.22, 1.58, -0.38
+    );
+
+    soldierPart(
+        new THREE.BoxGeometry(0.34, 0.25, 0.07),
+        metal, 0.22, 1.58, -0.38
+    );
+
+    // Shoulder armor
+    soldierPart(
+        new THREE.SphereGeometry(0.27, 12, 10),
+        armor, -0.57, 1.67, 0
+    );
+
+    soldierPart(
+        new THREE.SphereGeometry(0.27, 12, 10),
+        armor, 0.57, 1.67, 0
+    );
+
+    // Arms and gloves
+    const leftArm = new THREE.Group();
+    leftArm.position.set(-0.59, 1.62, 0);
+    player.add(leftArm);
+
+    const rightArm = new THREE.Group();
+    rightArm.position.set(0.59, 1.62, 0);
+    player.add(rightArm);
+
+    for (const arm of [leftArm, rightArm]) {
+        soldierPart(
+            new THREE.BoxGeometry(0.25, 0.48, 0.3),
+            cloth, 0, -0.28, 0, arm
+        );
+
+        soldierPart(
+            new THREE.SphereGeometry(0.16, 10, 8),
+            armor, 0, -0.52, 0, arm
+        );
+
+        soldierPart(
+            new THREE.BoxGeometry(0.23, 0.4, 0.25),
+            cloth, 0, -0.76, -0.04, arm
+        );
+
+        soldierPart(
+            new THREE.SphereGeometry(0.13, 10, 8),
+            darkArmor, 0, -0.99, -0.1, arm
+        );
+    }
+
+    // Neck and head
+    soldierPart(
+        new THREE.CylinderGeometry(0.13, 0.15, 0.2, 10),
+        skin, 0, 1.92, 0
+    );
+
+    soldierPart(
+        new THREE.SphereGeometry(0.28, 16, 12),
+        skin, 0, 2.17, 0
+    );
+
+    // Helmet
+    soldierPart(
+        new THREE.SphereGeometry(0.32, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        darkArmor, 0, 2.27, 0
+    );
+
+    soldierPart(
+        new THREE.BoxGeometry(0.62, 0.07, 0.47),
+        armor, 0, 2.34, -0.03
+    );
+
+    // Helmet visor
+    soldierPart(
+        new THREE.BoxGeometry(0.38, 0.09, 0.035),
+        neon, 0, 2.2, -0.265
+    );
+
+    // Backpack
+    soldierPart(
+        new THREE.BoxGeometry(0.48, 0.68, 0.24),
+        darkArmor, 0, 1.42, 0.36
+    );
+
+    soldierPart(
+        new THREE.BoxGeometry(0.5, 0.13, 0.27),
+        armor, 0, 1.72, 0.38
+    );
+
+    // Armored belt pouches
+    soldierPart(
+        new THREE.BoxGeometry(0.2, 0.24, 0.18),
+        darkArmor, -0.48, 0.96, -0.2
+    );
+
+    soldierPart(
+        new THREE.BoxGeometry(0.2, 0.24, 0.18),
+        darkArmor, 0.48, 0.96, -0.2
+    );
+
+    // Decorative game rifle model
+    const rifle = new THREE.Group();
+    player.add(rifle);
+
+    soldierPart(
+        new THREE.BoxGeometry(0.14, 0.15, 0.85),
+        darkArmor, 0.22, 1.34, -0.56, rifle
+    );
+
+    soldierPart(
+        new THREE.BoxGeometry(0.07, 0.07, 0.55),
+        metal, 0.22, 1.35, -1.18, rifle
+    );
+
+    soldierPart(
+        new THREE.BoxGeometry(0.13, 0.28, 0.16),
+        armor, 0.22, 1.13, -0.38, rifle
+    );
+
+    soldierPart(
+        new THREE.BoxGeometry(0.08, 0.17, 0.12),
+        neon, 0.22, 1.42, -0.58, rifle
+    );
 
     player.position.set(0, 0, 8);
     scene.add(player);
 
-    // Enemy characters
-    // Enemy characters
+
+    // Detailed zombie and boss characters
     const enemies = [];
 
-    for (let i = 0; i < 5; i++) {
-        const enemy = new THREE.Group();
-        enemy.userData.health = 100;
-        enemy.userData.maxHealth = 100;
-        enemy.userData.isBoss = false;
+    const zombieSkin = new THREE.MeshStandardMaterial({
+        color: 0x526b48,
+        roughness: 1
+    });
 
-        const enemyBody = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.45, 0.55, 1.4, 8),
-            new THREE.MeshStandardMaterial({
-                color: 0xff2244,
-                emissive: 0x550011
-            })
-        );
+    const zombieDark = new THREE.MeshStandardMaterial({
+        color: 0x202b25,
+        roughness: 1
+    });
 
-        enemyBody.position.y = 0.8;
-        enemy.add(enemyBody);
+    const zombieCloth = new THREE.MeshStandardMaterial({
+        color: 0x343044,
+        roughness: 1
+    });
 
-        const enemyHead = new THREE.Mesh(
-            new THREE.SphereGeometry(0.4, 8, 8),
-            new THREE.MeshStandardMaterial({
-                color: 0xff6688,
-                emissive: 0x330011
-            })
-        );
+    const zombieGlow = new THREE.MeshStandardMaterial({
+        color: 0xff2244,
+        emissive: 0xaa001c,
+        emissiveIntensity: 1.5
+    });
 
-        enemyHead.position.y = 1.8;
-        enemy.add(enemyHead);
+    const bossArmor = new THREE.MeshStandardMaterial({
+        color: 0x40105c,
+        metalness: 0.55,
+        roughness: 0.65,
+        emissive: 0x210033
+    });
 
-        enemy.position.set(
-            (Math.random() - 0.5) * 35,
-            0,
-            -15 - Math.random() * 35
-        );
-
-        scene.add(enemy);
-        enemies.push(enemy);
+    function zombiePart(parent, geometry, material, x, y, z) {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(x, y, z);
+        parent.add(mesh);
+        return mesh;
     }
-    // Boss character
-    const boss = new THREE.Group();
 
-    boss.userData.health = 350;
-    boss.userData.maxHealth = 350;
-    boss.userData.isBoss = true;
+    let currentWave = 1;
 
-    const bossBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(1, 1.2, 3, 8),
-        new THREE.MeshStandardMaterial({
-            color: 0x9900ff,
-            emissive: 0x440088
-        })
-    );
+    function createZombie(isBoss = false) {
+        const zombie = new THREE.Group();
 
-    bossBody.position.y = 1.5;
-    boss.add(bossBody);
+        zombie.userData.health = isBoss
+            ? Math.round(350 * (1 + (currentWave - 1) * 0.35))
+            : Math.round(100 * (1 + (currentWave - 1) * 0.12));
+        zombie.userData.maxHealth = zombie.userData.health;
+        zombie.userData.isBoss = isBoss;
+        zombie.userData.speed = isBoss
+            ? Math.min(0.02, 0.014 + (currentWave - 1) * 0.0005)
+            : Math.min(0.032, 0.018 + Math.random() * 0.012 + (currentWave - 1) * 0.0004);
 
-    const bossHead = new THREE.Mesh(
-        new THREE.SphereGeometry(0.8, 8, 8),
-        new THREE.MeshStandardMaterial({
-            color: 0xff0055,
-            emissive: 0x660022
-        })
-    );
+        const bodyMaterial = isBoss ? bossArmor : zombieCloth;
+        const skinMaterial = zombieSkin;
 
-    bossHead.position.y = 3.5;
-    boss.add(bossHead);
+        // Torso
+        zombiePart(
+            zombie,
+            new THREE.BoxGeometry(0.9, 1.0, 0.48),
+            bodyMaterial,
+            0, 1.35, 0
+        );
 
-    boss.position.set(0, 0, -55);
+        // Chest and shoulder details
+        zombiePart(
+            zombie,
+            new THREE.BoxGeometry(0.95, 0.25, 0.52),
+            zombieDark,
+            0, 1.65, -0.02
+        );
 
-    scene.add(boss);
-    enemies.push(boss);
+        for (const side of [-1, 1]) {
+            zombiePart(
+                zombie,
+                new THREE.SphereGeometry(0.25, 8, 8),
+                bodyMaterial,
+                side * 0.52, 1.65, 0
+            );
+
+            // Arms
+            const arm = zombiePart(
+                zombie,
+                new THREE.CylinderGeometry(0.13, 0.18, 0.85, 7),
+                skinMaterial,
+                side * 0.62, 1.12, 0
+            );
+            arm.rotation.z = side * -0.16;
+
+            zombiePart(
+                zombie,
+                new THREE.SphereGeometry(0.16, 8, 8),
+                zombieDark,
+                side * 0.68, 0.66, -0.02
+            );
+
+            // Legs
+            zombiePart(
+                zombie,
+                new THREE.CylinderGeometry(0.16, 0.2, 0.8, 7),
+                zombieCloth,
+                side * 0.23, 0.45, 0
+            );
+
+            zombiePart(
+                zombie,
+                new THREE.BoxGeometry(0.3, 0.18, 0.42),
+                zombieDark,
+                side * 0.23, 0.06, -0.08
+            );
+
+            // Glowing eyes
+            zombiePart(
+                zombie,
+                new THREE.SphereGeometry(0.055, 6, 6),
+                zombieGlow,
+                side * 0.12, 2.12, -0.245
+            );
+        }
+
+        // Head
+        zombiePart(
+            zombie,
+            new THREE.SphereGeometry(0.3, 10, 8),
+            skinMaterial,
+            0, 2.08, 0
+        );
+
+        // Jaw
+        zombiePart(
+            zombie,
+            new THREE.BoxGeometry(0.32, 0.13, 0.25),
+            zombieDark,
+            0, 1.91, -0.12
+        );
+
+        if (isBoss) {
+            // Larger boss body
+            zombie.scale.set(1.7, 1.7, 1.7);
+
+            // Boss shoulder armor
+            for (const side of [-1, 1]) {
+                zombiePart(
+                    zombie,
+                    new THREE.SphereGeometry(0.34, 8, 8),
+                    bossArmor,
+                    side * 0.58, 1.68, 0
+                );
+
+                // Decorative horns
+                const horn = zombiePart(
+                    zombie,
+                    new THREE.ConeGeometry(0.13, 0.48, 6),
+                    bossArmor,
+                    side * 0.24, 2.52, 0
+                );
+                horn.rotation.z = side * -0.35;
+            }
+
+            zombie.position.set(0, 0, -55);
+        } else {
+            const scale = 0.85 + Math.random() * 0.35;
+            zombie.scale.set(scale, scale, scale);
+
+            zombie.position.set(
+                (Math.random() - 0.5) * 35,
+                0,
+                -15 - Math.random() * 35
+            );
+        }
+
+        scene.add(zombie);
+        enemies.push(zombie);
+
+        return zombie;
+    }
+
+    // Wave system
+    const waveDisplay = document.getElementById("waveDisplay");
+    const bossHealth = document.getElementById("bossHealth");
+    const bossHealthFill = document.getElementById("bossHealthFill");
+    const bossHealthText = document.getElementById("bossHealthText");
+
+    let wavePhase = "zombies";
+    let currentBoss = null;
+    let nextWaveAt = 0;
+
+    let zombiesRemainingToSpawn = 0;
+    let nextZombieBatchAt = 0;
+    const zombieBatchSize = 5;
+
+    function spawnZombieBatch() {
+        const batch = Math.min(zombieBatchSize, zombiesRemainingToSpawn);
+
+        for (let i = 0; i < batch; i++) {
+            createZombie(false);
+        }
+
+        zombiesRemainingToSpawn -= batch;
+        nextZombieBatchAt = 0;
+    }
+
+    function spawnWave(wave) {
+        const count = wave === 1 ? 15 :
+                      wave === 2 ? 30 :
+                      wave === 3 ? 40 :
+                      40 + (wave - 3) * 10;
+
+        zombiesRemainingToSpawn = count;
+        spawnZombieBatch();
+
+        waveDisplay.textContent =
+            `WAVE ${wave} • ZOMBIES ${count}`;
+
+        bossHealth.hidden = true;
+    }
+
+    spawnWave(currentWave);
+
     // Active bullets
     const bullets = [];
 // Camera
@@ -218,7 +605,7 @@ export function createWorld(container) {
         if (!dragging) return;
 
         cameraYaw -= (event.clientX - previousX) * 0.006;
-        cameraPitch -= (event.clientY - previousY) * 0.004;
+        cameraPitch += (event.clientY - previousY) * 0.004;
 
         cameraPitch = Math.max(-0.4, Math.min(0.8, cameraPitch));
 
@@ -288,15 +675,44 @@ if (joystickX !== 0 || joystickY !== 0) {
         Math.sin(cameraYaw) * right
     ) * speed;
 }
-// Enemy chase system
-        enemies.forEach(enemy => {
+// Soldier walking animation
+        const isMoving =
+            keys.w || keys.a || keys.s || keys.d ||
+            keys.arrowup || keys.arrowdown ||
+            keys.arrowleft || keys.arrowright ||
+            Math.abs(joystickX) > 0.08 ||
+            Math.abs(joystickY) > 0.08;
+
+        const walkCycle = performance.now() * 0.012;
+
+        if (isMoving) {
+            leftLeg.rotation.x = Math.sin(walkCycle) * 0.65;
+            rightLeg.rotation.x = -Math.sin(walkCycle) * 0.65;
+            leftArm.rotation.x = -Math.sin(walkCycle) * 0.4;
+            rightArm.rotation.x = Math.sin(walkCycle) * 0.4;
+        } else {
+            leftLeg.rotation.x = 0;
+            rightLeg.rotation.x = 0;
+            leftArm.rotation.x = 0;
+            rightArm.rotation.x = 0;
+        }
+
+        // Enemy chase system
+        enemies.forEach((enemy, index) => {
+            const zombieTime = performance.now() * 0.006;
+            const zombiePhase = zombieTime + index * 1.7;
+
+            // Subtle zombie movement animation
+            enemy.position.y = Math.abs(Math.sin(zombiePhase)) * 0.045;
+            enemy.rotation.z = Math.sin(zombiePhase * 0.7) * 0.035;
+
             const dx = player.position.x - enemy.position.x;
             const dz = player.position.z - enemy.position.z;
             const distanceToPlayer = Math.hypot(dx, dz);
 
             if (distanceToPlayer > 1.8) {
-                enemy.position.x += (dx / distanceToPlayer) * 0.025;
-                enemy.position.z += (dz / distanceToPlayer) * 0.025;
+                enemy.position.x += (dx / distanceToPlayer) * enemy.userData.speed;
+                enemy.position.z += (dz / distanceToPlayer) * enemy.userData.speed;
             }
 
             enemy.lookAt(
@@ -355,7 +771,67 @@ if (joystickX !== 0 || joystickY !== 0) {
                 bullets.splice(b, 1);
             }
         }
-renderer.render(scene, camera);
+// Wave progression and boss health
+        if (wavePhase === "zombies") {
+            const zombiesLeft = enemies.length + zombiesRemainingToSpawn;
+
+            waveDisplay.textContent =
+                `WAVE ${currentWave} • ZOMBIES ${zombiesLeft}`;
+
+            if (enemies.length === 0 && zombiesRemainingToSpawn > 0) {
+                if (nextZombieBatchAt === 0) {
+                    nextZombieBatchAt = performance.now() + 1500;
+                }
+
+                if (performance.now() >= nextZombieBatchAt) {
+                    spawnZombieBatch();
+                }
+            }
+
+            if (enemies.length === 0 && zombiesRemainingToSpawn === 0) {
+                wavePhase = "boss";
+                currentBoss = createZombie(true);
+                bossHealth.hidden = false;
+                waveDisplay.textContent = `WAVE ${currentWave} • BOSS`;
+            }
+        }
+
+        if (wavePhase === "boss") {
+            if (currentBoss && enemies.includes(currentBoss)) {
+                const health = Math.max(0, currentBoss.userData.health);
+                const maxHealth = currentBoss.userData.maxHealth;
+
+                bossHealthFill.style.width =
+                    `${Math.max(0, health / maxHealth * 100)}%`;
+
+                bossHealthText.textContent =
+                    `${health} / ${maxHealth}`;
+            } else {
+                bossHealth.hidden = true;
+                wavePhase = "break";
+                nextWaveAt = performance.now() + 5000;
+                waveDisplay.textContent = `WAVE ${currentWave} CLEARED`;
+            }
+        }
+
+        if (wavePhase === "break") {
+            const secondsLeft = Math.max(
+                0,
+                Math.ceil((nextWaveAt - performance.now()) / 1000)
+            );
+
+            waveDisplay.textContent =
+                `WAVE ${currentWave} CLEARED • NEXT IN ${secondsLeft}`;
+
+            if (performance.now() >= nextWaveAt) {
+                currentWave++;
+                currentBoss = null;
+                wavePhase = "zombies";
+                spawnWave(currentWave);
+            }
+        }
+
+        renderer.render(scene, camera);
     }
 
     function resize() {
