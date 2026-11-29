@@ -13,12 +13,39 @@ export function createWorld(container) {
         300
     );
 
+    // Automatic graphics quality based on device capabilities
+    const deviceMemory = navigator.deviceMemory || 4;
+    const cpuCores = navigator.hardwareConcurrency || 4;
+    const isMobile =
+        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+
+    let graphicsQuality = "medium";
+
+    if (isMobile) {
+        graphicsQuality = deviceMemory <= 4 || cpuCores <= 4 ? "low" : "medium";
+    } else if (deviceMemory >= 12 && cpuCores >= 8) {
+        graphicsQuality = "ultra";
+    } else if (deviceMemory >= 8 && cpuCores >= 6) {
+        graphicsQuality = "high";
+    } else if (deviceMemory <= 4 || cpuCores <= 4) {
+        graphicsQuality = "low";
+    }
+
+    const pixelRatioCaps = {
+        low: 0.85,
+        medium: 1.0,
+        high: 1.25,
+        ultra: 1.5
+    };
+
     const renderer = new THREE.WebGLRenderer({
         antialias: false,
         powerPreference: "low-power"
     });
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+    renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, pixelRatioCaps[graphicsQuality])
+    );
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = false;
 
@@ -422,6 +449,10 @@ export function createWorld(container) {
         const bodyMaterial = isBoss ? bossArmor : zombieCloth;
         const skinMaterial = zombieSkin;
 
+        zombie.userData.walkArms = [];
+        zombie.userData.walkLegs = [];
+        zombie.userData.walkPhase = Math.random() * Math.PI * 2;
+
         // Torso
         zombiePart(
             zombie,
@@ -446,35 +477,45 @@ export function createWorld(container) {
                 side * 0.52, 1.65, 0
             );
 
-            // Arms
+            // Articulated zombie arms
+            const armPivot = new THREE.Group();
+            armPivot.position.set(side * 0.62, 1.55, 0);
+            zombie.add(armPivot);
+            zombie.userData.walkArms.push(armPivot);
+
             const arm = zombiePart(
-                zombie,
+                armPivot,
                 new THREE.CylinderGeometry(0.13, 0.18, 0.85, 7),
                 skinMaterial,
-                side * 0.62, 1.12, 0
+                0, -0.42, 0
             );
             arm.rotation.z = side * -0.16;
 
             zombiePart(
-                zombie,
+                armPivot,
                 new THREE.SphereGeometry(0.16, 8, 8),
                 zombieDark,
-                side * 0.68, 0.66, -0.02
+                0, -0.87, -0.02
             );
 
-            // Legs
+            // Articulated zombie legs
+            const legPivot = new THREE.Group();
+            legPivot.position.set(side * 0.23, 0.85, 0);
+            zombie.add(legPivot);
+            zombie.userData.walkLegs.push(legPivot);
+
             zombiePart(
-                zombie,
+                legPivot,
                 new THREE.CylinderGeometry(0.16, 0.2, 0.8, 7),
                 zombieCloth,
-                side * 0.23, 0.45, 0
+                0, -0.4, 0
             );
 
             zombiePart(
-                zombie,
+                legPivot,
                 new THREE.BoxGeometry(0.3, 0.18, 0.42),
                 zombieDark,
-                side * 0.23, 0.06, -0.08
+                0, -0.82, -0.08
             );
 
             // Glowing eyes
@@ -634,6 +675,8 @@ let joystickY = 0;
         keys[event.key.toLowerCase()] = false;
     });
 
+    const cameraTargetPosition = new THREE.Vector3();
+
     // Game loop
     function animate() {
         requestAnimationFrame(animate);
@@ -715,6 +758,19 @@ if (joystickX !== 0 || joystickY !== 0) {
                 enemy.position.z += (dz / distanceToPlayer) * enemy.userData.speed;
             }
 
+            // Zombie walking animation
+            const walkSwing = distanceToPlayer > 1.8
+                ? Math.sin(performance.now() * 0.008 + enemy.userData.walkPhase)
+                : 0;
+
+            enemy.userData.walkLegs.forEach((leg, limbIndex) => {
+                leg.rotation.x = walkSwing * (limbIndex === 0 ? 0.48 : -0.48);
+            });
+
+            enemy.userData.walkArms.forEach((arm, limbIndex) => {
+                arm.rotation.x = walkSwing * (limbIndex === 0 ? -0.38 : 0.38);
+            });
+
             enemy.lookAt(
                 player.position.x,
                 enemy.position.y,
@@ -723,11 +779,13 @@ if (joystickX !== 0 || joystickY !== 0) {
         });
         const distance = 9;
 
-        camera.position.set(
+        cameraTargetPosition.set(
             player.position.x + Math.sin(cameraYaw) * distance,
             player.position.y + 4 + cameraPitch * 5,
             player.position.z + Math.cos(cameraYaw) * distance
         );
+
+        camera.position.lerp(cameraTargetPosition, 0.12);
 
         camera.lookAt(
             player.position.x,
