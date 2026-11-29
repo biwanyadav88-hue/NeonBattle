@@ -498,3 +498,536 @@ html, body {
         padding-top: 12px;
     }
 }
+
+
+/* =========================================
+   NEON BATTLE - DARK MILITARY HORROR THEME
+   ========================================= */
+
+.game-container {
+    background: #08090b;
+}
+
+/* MAIN MENU */
+.menu-overlay {
+    overflow: hidden;
+    color: #e7e7e7;
+    background:
+        radial-gradient(ellipse at 80% 50%, #5c111b55, transparent 48%),
+        linear-gradient(110deg, #08090b 0%, #17191c 48%, #09090b 100%);
+    font-family: Arial, sans-serif;
+}
+
+.menu-header {
+    flex-shrink: 0;
+    gap: 12px;
+    padding: max(8px, env(safe-area-inset-top)) 5% 9px;
+    border-bottom: 1px solid #79232b;
+    background: #08090bea;
+}
+
+.menu-logo {
+    width: 42px;
+    height: 42px;
+    border: 2px solid #a52a32;
+    border-radius: 3px;
+    color: #f0dfe0;
+    background: #260c10;
+    box-shadow: 0 0 16px #b51f2b55;
+}
+
+.menu-brand h1 {
+    color: #f0eeee;
+    text-shadow: 2px 2px #75131b;
+    letter-spacing: 4px;
+}
+
+.menu-brand p {
+    color: #b64a50;
+    letter-spacing: 2px;
+}
+
+.menu-content {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 5%;
+}
+
+.menu-home {
+    width: 100%;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 25px;
+}
+
+.menu-hero {
+    padding: 10px 0;
+}
+
+.menu-tag {
+    border: 1px solid #9e3038;
+    border-radius: 2px;
+    color: #e25b60;
+    background: #270d10;
+    letter-spacing: 2px;
+}
+
+.menu-hero h2 {
+    color: #e8e5e5;
+    font-size: clamp(32px, 6vw, 62px);
+    text-shadow: 3px 3px #510d13;
+    letter-spacing: 2px;
+}
+
+.menu-hero h2 span {
+    color: #bd303a;
+}
+
+.menu-hero p {
+    color: #aaa4a4;
+}
+
+.menu-start {
+    margin-top: 15px;
+    width: min(100%, 300px);
+    padding: 13px 18px;
+    border: 1px solid #d0444b;
+    border-radius: 2px;
+    background: linear-gradient(100deg, #79151e, #300b10);
+    box-shadow: 0 0 18px #a51b2855;
+    letter-spacing: 3px;
+}
+
+.menu-start span {
+    color: #ff777b;
+}
+
+.menu-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.menu-grid button {
+    min-height: 62px;
+    border: 1px solid #514044;
+    border-left: 3px solid #a42b34;
+    border-radius: 2px;
+    color: #e4dfe0;
+    background: linear-gradient(100deg, #252326, #111114);
+    letter-spacing: 1.5px;
+}
+
+.menu-grid button span {
+    color: #d34a51;
+    filter: grayscale(1);
+}
+
+.menu-grid button:active,
+.menu-start:active,
+.menu-back:active {
+    background: #65151d;
+}
+
+.menu-subpage {
+    overflow-y: auto;
+    max-height: 100%;
+    padding: 8px 0;
+}
+
+.menu-subpage h2 {
+    color: #e4e0e0;
+}
+
+.menu-description {
+    color: #c44b52;
+}
+
+.menu-back {
+    border: 1px solid #a42b34;
+    border-radius: 2px;
+    background: #201215;
+}
+
+.menu-preview {
+    border: 1px solid #693039;
+    border-radius: 3px;
+    background: #141214;
+    box-shadow: 0 0 20px #7d172022;
+}
+
+.menu-preview h3 {
+    color: #d64b53;
+}
+
+.menu-preview p {
+    color: #bcb5b6;
+}
+
+.menu-preview span {
+    color: #ce555b;
+}
+
+.menu-footer {
+    flex-shrink: 0;
+    padding: 7px 5%;
+    border-top: 1px solid #572128;
+    color: #987d80;
+    background: #09090bea;
+}
+
+/* TOP GAME HUD */
+.stats {
+    top: max(8px, env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 10px;
+}
+
+.stats span {
+    padding: 5px 9px;
+    border: 1px solid #713039;
+    border-radius: 2px;
+    color: #f0e6e6;
+    background: #100d0fee;
+    letter-spacing: 1px;
+}
+
+#healthDisplay {
+    border-left: 3px solid #d33a43;
+}
+
+#scoreDisplay,
+#coinsDisplay {
+    border-left: 2px solid #8d343c;
+}
+
+/* WAVE WARNING */
+#waveDisplay {
+    top: 40px;
+    left: 50%;
+    width: min(64%, 560px);
+    min-height: 25px;
+    padding: 5px 12px;
+    transform: translateX(-50%);
+    overflow: hidden;
+    border: 1px solid #8c3038;
+    border-radius: 2px;
+    color: #f1d9d9;
+    background: linear-gradient(90deg, #17090b, #451017, #17090b);
+    box-shadow: 0 0 12px #8e1c2955;
+    font-size: 11px;
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+/* BOSS WARNING AND HEALTH */
+#bossHealth {
+    top: 70px;
+    left: 50%;
+    width: min(76%, 680px);
+    transform: translateX(-50%);
+    color: #ffb8b8;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 8px #bd1727;
+}
+
+#bossHealth[hidden] {
+    display: none !important;
+}
+
+#bossName {
+    margin-bottom: 3px;
+    color: #ff777b;
+    font-weight: 900;
+    text-align: left;
+    letter-spacing: 3px;
+}
+
+#bossHealthTrack {
+    height: 8px;
+    margin-top: 0;
+    border: 1px solid #d23a43;
+    border-radius: 1px;
+    background: #19090c;
+    box-shadow: 0 0 12px #b51c2c66;
+}
+
+#bossHealthFill {
+    background: linear-gradient(90deg, #650811, #d51e2d, #ff5358);
+    transition: width 0.2s;
+}
+
+#bossHealthText {
+    margin-top: 2px;
+    color: #d9a1a3;
+    font-size: 9px;
+    text-align: right;
+}
+
+/* MOBILE MENU - FIT WITHOUT SCROLLING */
+@media (max-width: 650px) {
+    .menu-header {
+        padding-top: max(6px, env(safe-area-inset-top));
+        padding-bottom: 6px;
+    }
+
+    .menu-logo {
+        width: 36px;
+        height: 36px;
+        font-size: 19px;
+    }
+
+    .menu-content {
+        padding: 5px 5%;
+    }
+
+    .menu-home {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .menu-hero {
+        padding: 3px 0;
+        text-align: center;
+    }
+
+    .menu-tag {
+        padding: 4px 8px;
+        font-size: 9px;
+    }
+
+    .menu-hero h2 {
+        margin: 7px 0;
+        font-size: clamp(25px, 7vw, 38px);
+    }
+
+    .menu-hero p {
+        display: none;
+    }
+
+    .menu-start {
+        margin-top: 7px;
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .menu-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+
+    .menu-grid button {
+        min-height: 43px;
+        padding: 6px;
+        font-size: 10px;
+    }
+
+    .menu-grid button span {
+        display: inline;
+        margin: 0 5px 0 0;
+        font-size: 13px;
+    }
+
+    .menu-grid button:last-child {
+        grid-column: auto;
+    }
+
+    .menu-footer {
+        padding: 5px 4%;
+        font-size: 8px;
+    }
+}
+
+/* SHORT LANDSCAPE SCREENS */
+@media (orientation: landscape) and (max-height: 500px) {
+    .menu-header {
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
+
+    .menu-logo {
+        width: 34px;
+        height: 34px;
+    }
+
+    .menu-content {
+        padding: 3px 5%;
+    }
+
+    .menu-home {
+        gap: 18px;
+    }
+
+    .menu-hero {
+        padding: 3px 0;
+    }
+
+    .menu-hero h2 {
+        margin: 7px 0;
+        font-size: clamp(25px, 5vw, 42px);
+    }
+
+    .menu-hero p {
+        font-size: 10px;
+    }
+
+    .menu-start {
+        margin-top: 8px;
+        padding: 9px;
+    }
+
+    .menu-grid {
+        gap: 5px;
+    }
+
+    .menu-grid button {
+        min-height: 43px;
+        padding: 6px;
+        font-size: 10px;
+    }
+
+    .menu-grid button span {
+        font-size: 14px;
+        margin-bottom: 2px;
+    }
+
+    .menu-footer {
+        padding: 4px 5%;
+    }
+}
+
+/* =========================================
+   NEON BATTLE - ORIGINAL ARTWORK MENU
+   ========================================= */
+
+.menu-overlay {
+    background: #000 !important;
+    overflow: hidden !important;
+    color: white;
+}
+
+.menu-header,
+.menu-footer {
+    display: none !important;
+}
+
+.menu-content {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+}
+
+.menu-home {
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%);
+    width: min(100%, calc(100dvh * 2.224)) !important;
+    aspect-ratio: 1870 / 841;
+    min-height: 0 !important;
+    display: block !important;
+    background: #000 url("assets/menu-background.png") center / 100% 100% no-repeat !important;
+    overflow: hidden;
+}
+
+.menu-hero {
+    display: contents !important;
+}
+
+.menu-hero > :not(.menu-start) {
+    display: none !important;
+}
+
+/* START GAME clickable area */
+.menu-start {
+    position: absolute !important;
+    left: 3.6% !important;
+    top: 31% !important;
+    width: 27% !important;
+    height: 9% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0.01;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: transparent !important;
+    font-size: 0 !important;
+}
+
+/* Other five menu buttons */
+.menu-grid {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+}
+
+.menu-grid button {
+    position: absolute !important;
+    left: 3.6% !important;
+    width: 26.5% !important;
+    height: 6.8% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0.01;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: transparent !important;
+    font-size: 0 !important;
+}
+
+.menu-grid button:nth-child(1) { top: 41%; }
+.menu-grid button:nth-child(2) { top: 47.6%; }
+.menu-grid button:nth-child(3) { top: 54.2%; }
+.menu-grid button:nth-child(4) { top: 60.8%; }
+.menu-grid button:nth-child(5) { top: 67.4%; }
+
+/* Keep submenu pages functional */
+.menu-subpage {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 5;
+    box-sizing: border-box;
+    overflow-y: auto !important;
+    padding: 5% !important;
+    background:
+        radial-gradient(ellipse at 75% 25%, #501018, transparent 55%),
+        #08090b !important;
+}
+
+.menu-subpage[hidden] {
+    display: none !important;
+}
+
+/* Show the complete landscape artwork on portrait phones */
+@media (orientation: portrait) {
+    .menu-overlay {
+        position: fixed !important;
+        width: 100dvh !important;
+        height: 100vw !important;
+        left: 50% !important;
+        top: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        inset: auto !important;
+        transform: translate(-50%, -50%) rotate(90deg);
+    }
+}
