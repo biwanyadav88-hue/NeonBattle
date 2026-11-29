@@ -14,7 +14,102 @@
             <span>3D OPEN WORLD</span>
         </header>
 
-        <section id="world">
+
+<div id="mainMenu" class="menu-overlay">
+    <header class="menu-header">
+        <div class="menu-logo">NB</div>
+        <div class="menu-brand">
+            <h1>NEON BATTLE</h1>
+            <p>3D SURVIVAL • COMBAT • MULTIPLAYER</p>
+        </div>
+    </header>
+
+    <main class="menu-content">
+        <section class="menu-page menu-home" data-menu-page="home">
+            <div class="menu-hero">
+                <div class="menu-tag">SURVIVE THE NIGHT</div>
+                <h2>THE CITY<br><span>IS INFECTED</span></h2>
+                <p>Enter the battlefield. Fight the infected. Become a legend.</p>
+                <button class="menu-start" data-start-game>START GAME <span>▶</span></button>
+            </div>
+
+            <nav class="menu-grid">
+                <button data-open-page="character"><span>👤</span> CHARACTER</button>
+                <button data-open-page="armour"><span>🛡️</span> ARMOUR</button>
+                <button data-open-page="weapons"><span>⚔️</span> WEAPONS</button>
+                <button data-open-page="battle"><span>🌐</span> BATTLE</button>
+                <button data-open-page="settings"><span>⚙️</span> SETTINGS</button>
+            </nav>
+        </section>
+
+        <section class="menu-page menu-subpage" data-menu-page="character" hidden>
+            <button class="menu-back" data-open-page="home">← BACK</button>
+            <h2>CHARACTER</h2>
+            <p class="menu-description">Choose your fighter.</p>
+            <div class="menu-preview">
+                <div class="preview-icon">👤</div>
+                <h3>CHARACTER COLLECTION</h3>
+                <p>25 characters planned: 15 male and 10 female.</p>
+                <span>CHARACTER SELECTION SYSTEM — IN DEVELOPMENT</span>
+            </div>
+        </section>
+
+        <section class="menu-page menu-subpage" data-menu-page="armour" hidden>
+            <button class="menu-back" data-open-page="home">← BACK</button>
+            <h2>ARMOUR</h2>
+            <p class="menu-description">Prepare your character for battle.</p>
+            <div class="menu-preview">
+                <div class="preview-icon">🛡️</div>
+                <h3>ARMOUR COLLECTION</h3>
+                <p>55 outfits planned with different designs and appearances.</p>
+                <span>ARMOUR SYSTEM — IN DEVELOPMENT</span>
+            </div>
+        </section>
+
+        <section class="menu-page menu-subpage" data-menu-page="weapons" hidden>
+            <button class="menu-back" data-open-page="home">← BACK</button>
+            <h2>WEAPONS</h2>
+            <p class="menu-description">Build your equipment collection.</p>
+            <div class="menu-preview">
+                <div class="preview-icon">⚔️</div>
+                <h3>95 ITEMS PLANNED</h3>
+                <p>35 guns • 20 swords • 15 throwables • 25 equipment items.</p>
+                <span>WEAPON INVENTORY — IN DEVELOPMENT</span>
+            </div>
+        </section>
+
+        <section class="menu-page menu-subpage" data-menu-page="battle" hidden>
+            <button class="menu-back" data-open-page="home">← BACK</button>
+            <h2>BATTLE</h2>
+            <p class="menu-description">Choose your battlefield.</p>
+            <div class="menu-preview">
+                <div class="preview-icon">🌐</div>
+                <h3>ONLINE MULTIPLAYER</h3>
+                <p>1v1, 2v2, 3v3, 4v4 and 8v8 battles with private rooms and invitations.</p>
+                <span>MULTIPLAYER SYSTEM — IN DEVELOPMENT</span>
+            </div>
+        </section>
+
+        <section class="menu-page menu-subpage" data-menu-page="settings" hidden>
+            <button class="menu-back" data-open-page="home">← BACK</button>
+            <h2>SETTINGS</h2>
+            <p class="menu-description">Customize your game experience.</p>
+            <div class="menu-preview">
+                <div class="preview-icon">⚙️</div>
+                <h3>GAME SETTINGS</h3>
+                <p>Graphics quality, music, sound effects and controls.</p>
+                <span>SETTINGS SYSTEM — IN DEVELOPMENT</span>
+            </div>
+        </section>
+    </main>
+
+    <footer class="menu-footer">
+        <span>NEON BATTLE</span>
+        <span>FIGHT • SURVIVE • CONQUER</span>
+    </footer>
+</div>
+
+<section id="world">
             <div class="loading">LOADING 3D WORLD...</div>
         </section>
 
@@ -48,7 +143,36 @@
     </main>
 
     <script type="module">
-        const container = document.getElementById("world");
+
+const mainMenu = document.getElementById("mainMenu");
+let gameStarted = false;
+
+mainMenu.addEventListener("click", event => {
+    const startButton = event.target.closest("[data-start-game]");
+
+    if (startButton) {
+        if (gameStarted) return;
+
+        gameStarted = true;
+        document.querySelector(".game-container").classList.add("game-active");
+        mainMenu.hidden = true;
+        startGame();
+        return;
+    }
+
+    const navigationButton = event.target.closest("[data-open-page]");
+
+    if (navigationButton) {
+        const page = navigationButton.dataset.openPage;
+
+        mainMenu.querySelectorAll("[data-menu-page]").forEach(section => {
+            section.hidden = section.dataset.menuPage !== page;
+        });
+    }
+});
+
+async function startGame() {
+const container = document.getElementById("world");
 
         try {
 const response = await fetch("./world/world.js", {
@@ -90,6 +214,7 @@ container.innerHTML = "THREE.JS LOADED. CHECKING WORLD...";
 const { createWorld } = await import("./world/world.js");            container.innerHTML = "";
 
             const game = createWorld(container);
+
 // Virtual joystick controls
 const joystick = document.getElementById("joystick");
 const knob = document.getElementById("joystick-knob");
@@ -174,7 +299,8 @@ joystick.addEventListener("lostpointercapture", resetJoystick);
             container.querySelector("p").textContent =
                 error.name + ": " + error.message;
         }
-    </script>
+}
+</script>
 </body>
 </html>
 

@@ -165,7 +165,7 @@ html, body {
 }
 
 @media screen and (orientation: portrait) {
-    .game-container::after {
+    .game-container.game-active::after {
         content: "ROTATE YOUR PHONE TO LANDSCAPE";
         position: absolute;
         inset: 0;
@@ -233,4 +233,268 @@ html, body {
 
 #bossHealthText {
     margin-top: 3px;
+}
+
+
+/* NEON BATTLE MAIN MENU */
+.menu-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    color: white;
+    background:
+        radial-gradient(ellipse at 75% 30%, #54118b88, transparent 45%),
+        radial-gradient(ellipse at 15% 85%, #004c6680, transparent 45%),
+        linear-gradient(135deg, #090411, #19082b 55%, #080b19);
+    font-family: Arial, sans-serif;
+    pointer-events: auto;
+}
+
+.menu-overlay[hidden] {
+    display: none !important;
+}
+
+.menu-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: max(18px, env(safe-area-inset-top)) 6% 14px;
+    border-bottom: 1px solid #a855f744;
+}
+
+.menu-logo {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border: 2px solid #00eaff;
+    border-radius: 12px;
+    color: #00eaff;
+    font-size: 23px;
+    font-weight: 900;
+    box-shadow: 0 0 18px #00d9ff66, inset 0 0 12px #00d9ff33;
+}
+
+.menu-brand h1 {
+    color: #f1d9ff;
+    font-size: clamp(18px, 4vw, 25px);
+    letter-spacing: 3px;
+    text-shadow: 0 0 14px #a020f0;
+}
+
+.menu-brand p {
+    margin-top: 4px;
+    color: #00eaff;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.menu-content {
+    flex: 1;
+    width: min(100%, 1000px);
+    margin: auto;
+    padding: 20px 6%;
+}
+
+.menu-page {
+    min-height: 100%;
+}
+
+.menu-page[hidden] {
+    display: none !important;
+}
+
+.menu-home {
+    display: grid;
+    grid-template-columns: 1fr 0.8fr;
+    align-items: center;
+    gap: 35px;
+}
+
+.menu-hero {
+    padding: 20px 0;
+}
+
+.menu-tag {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid #00eaff88;
+    border-radius: 20px;
+    color: #00eaff;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+.menu-hero h2 {
+    margin: 18px 0;
+    font-size: clamp(34px, 7vw, 65px);
+    line-height: 1.05;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px #9b35ff88;
+}
+
+.menu-hero h2 span {
+    color: #c77bff;
+}
+
+.menu-hero p {
+    max-width: 350px;
+    color: #c5b8d5;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.menu-start {
+    margin-top: 24px;
+    width: min(100%, 270px);
+    padding: 16px 22px;
+    border: 1px solid #00eaff;
+    border-radius: 9px;
+    color: white;
+    background: linear-gradient(100deg, #7519b5, #123b69);
+    box-shadow: 0 0 22px #9b35ff66;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    cursor: pointer;
+}
+
+.menu-start span {
+    float: right;
+    color: #00eaff;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+}
+
+.menu-grid button {
+    min-height: 75px;
+    padding: 12px;
+    border: 1px solid #a855f766;
+    border-radius: 10px;
+    color: white;
+    background: #211333dd;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.menu-grid button:last-child {
+    grid-column: 1 / -1;
+}
+
+.menu-grid button span {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 21px;
+}
+
+.menu-grid button:active,
+.menu-start:active,
+.menu-back:active {
+    background: #572080;
+}
+
+.menu-subpage {
+    padding: 10px 0 25px;
+}
+
+.menu-subpage h2 {
+    margin-top: 25px;
+    color: #e4bdff;
+    font-size: clamp(27px, 5vw, 42px);
+    letter-spacing: 3px;
+}
+
+.menu-description {
+    margin-top: 8px;
+    color: #00eaff;
+    font-size: 13px;
+}
+
+.menu-back {
+    padding: 10px 16px;
+    border: 1px solid #a855f7;
+    border-radius: 8px;
+    color: white;
+    background: #211333;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.menu-preview {
+    max-width: 550px;
+    margin-top: 25px;
+    padding: 25px;
+    border: 1px solid #a855f788;
+    border-radius: 14px;
+    background: #160d27dd;
+    box-shadow: 0 0 25px #7915b522;
+}
+
+.preview-icon {
+    margin-bottom: 15px;
+    font-size: 45px;
+}
+
+.menu-preview h3 {
+    color: #00eaff;
+    font-size: 17px;
+    letter-spacing: 2px;
+}
+
+.menu-preview p {
+    margin-top: 12px;
+    color: #d0c3dd;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.menu-preview span {
+    display: inline-block;
+    margin-top: 20px;
+    color: #d99cff;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.menu-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 6%;
+    border-top: 1px solid #a855f744;
+    color: #927da8;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+@media (max-width: 650px) {
+    .menu-home {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .menu-hero {
+        padding: 12px 0;
+    }
+
+    .menu-hero h2 {
+        font-size: clamp(32px, 9vw, 48px);
+    }
+
+    .menu-grid button {
+        min-height: 65px;
+    }
+
+    .menu-content {
+        padding-top: 12px;
+    }
 }
