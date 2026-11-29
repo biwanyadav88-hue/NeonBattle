@@ -187,6 +187,34 @@ export function createWorld(container) {
     // Detailed 3D Soldier Character
     const player = new THREE.Group();
 
+    // Lightweight procedural surface textures
+    function makeBattleTexture(base, detail, pattern) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = base;
+        ctx.fillRect(0, 0, 128, 128);
+
+        for (let i = 0; i < 220; i++) {
+            const x = Math.random() * 128;
+            const y = Math.random() * 128;
+            ctx.fillStyle = detail;
+            ctx.globalAlpha = 0.12 + Math.random() * 0.24;
+            if (pattern === "lines") {
+                ctx.fillRect(x, y, 2 + Math.random() * 5, 1);
+            } else {
+                ctx.fillRect(x, y, 1 + Math.random() * 3, 1 + Math.random() * 3);
+            }
+        }
+        ctx.globalAlpha = 1;
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(2, 2);
+        return texture;
+    }
+
     const armor = new THREE.MeshStandardMaterial({
         color: 0x263747, roughness: 0.8, metalness: 0.35
     });
@@ -205,6 +233,21 @@ export function createWorld(container) {
     const neon = new THREE.MeshStandardMaterial({
         color: 0x00d9ff, emissive: 0x004455
     });
+
+    const fabricTexture = makeBattleTexture("#384b42", "#a1ad83", "speckles");
+    const armorTexture = makeBattleTexture("#263747", "#8fa5b8", "lines");
+    const darkTexture = makeBattleTexture("#101923", "#637080", "speckles");
+    const skinTexture = makeBattleTexture("#c58e70", "#f0c2a0", "speckles");
+
+    cloth.map = fabricTexture;
+    armor.map = armorTexture;
+    darkArmor.map = darkTexture;
+    skin.map = skinTexture;
+    metal.roughness = 0.32;
+
+    for (const material of [cloth, armor, darkArmor, skin, metal]) {
+        material.needsUpdate = true;
+    }
 
     function soldierPart(geometry, material, x, y, z, parent = player) {
         const mesh = new THREE.Mesh(geometry, material);
@@ -394,8 +437,53 @@ export function createWorld(container) {
     scene.add(player);
 
 
+    // Extra tactical soldier equipment
+    const chestStrap = soldierPart(
+        new THREE.BoxGeometry(0.13, 0.82, 0.08),
+        darkArmor, -0.25, 1.42, -0.39
+    );
+    chestStrap.rotation.z = -0.28;
+
+    const secondStrap = soldierPart(
+        new THREE.BoxGeometry(0.13, 0.82, 0.08),
+        darkArmor, 0.25, 1.42, -0.39
+    );
+    secondStrap.rotation.z = 0.28;
+
+    for (const side of [-1, 1]) {
+        soldierPart(
+            new THREE.BoxGeometry(0.38, 0.16, 0.42),
+            darkArmor, side * 0.23, 0.27, -0.02, leftLeg
+        );
+        soldierPart(
+            new THREE.BoxGeometry(0.19, 0.22, 0.2),
+            darkArmor, side * 0.46, 1.12, -0.31
+        );
+    }
+
+    soldierPart(
+        new THREE.BoxGeometry(0.2, 0.3, 0.24),
+        armor, -0.48, 1.55, 0.08
+    );
+
     // Detailed zombie and boss characters
     const enemies = [];
+    const hitEffects = [];
+
+    function spawnHitEffect(target) {
+        const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.2, 0.025, 5, 12),
+            new THREE.MeshBasicMaterial({
+                color: 0x00eaff,
+                transparent: true,
+                opacity: 0.95
+            })
+        );
+        ring.position.set(target.position.x, 1.15, target.position.z);
+        ring.rotation.x = Math.PI / 2;
+        scene.add(ring);
+        hitEffects.push({ mesh: ring, life: 16 });
+    }
 
     const zombieSkin = new THREE.MeshStandardMaterial({
         color: 0x526b48,
@@ -424,6 +512,20 @@ export function createWorld(container) {
         roughness: 0.65,
         emissive: 0x210033
     });
+
+    const zombieSkinTexture = makeBattleTexture("#526b48", "#b0a27a", "speckles");
+    const zombieClothTexture = makeBattleTexture("#343044", "#8c788b", "lines");
+    const bossTexture = makeBattleTexture("#40105c", "#bd70df", "lines");
+    const zombieDarkTexture = makeBattleTexture("#202b25", "#69736b", "speckles");
+
+    zombieSkin.map = zombieSkinTexture;
+    zombieCloth.map = zombieClothTexture;
+    zombieDark.map = zombieDarkTexture;
+    bossArmor.map = bossTexture;
+
+    for (const material of [zombieSkin, zombieCloth, zombieDark, bossArmor]) {
+        material.needsUpdate = true;
+    }
 
     function zombiePart(parent, geometry, material, x, y, z) {
         const mesh = new THREE.Mesh(geometry, material);
@@ -542,6 +644,21 @@ export function createWorld(container) {
             zombieDark,
             0, 1.91, -0.12
         );
+
+        // Layered clothing details for every enemy
+        zombiePart(
+            zombie,
+            new THREE.BoxGeometry(0.58, 0.16, 0.08),
+            zombieDark, 0, 1.55, -0.27
+        );
+
+        for (const side of [-1, 1]) {
+            zombiePart(
+                zombie,
+                new THREE.BoxGeometry(0.13, 0.34, 0.25),
+                zombieDark, side * 0.64, 1.22, -0.02
+            );
+        }
 
         if (isBoss) {
             // Larger boss body
@@ -834,10 +951,10 @@ if (joystickX !== 0 || joystickY !== 0) {
             // Subtle zombie movement animation
             enemy.position.y = Math.abs(Math.sin(zombiePhase)) * 0.045;
             enemy.rotation.z = Math.sin(zombiePhase * 0.7) * 0.035;
-            if (enemy.userData.hitUntil &&
-                performance.now() < enemy.userData.hitUntil) {
-                enemy.rotation.z += 0.18;
-            }
+            const hitActive = enemy.userData.hitUntil &&
+                performance.now() < enemy.userData.hitUntil;
+            enemy.rotation.z = Math.sin(zombiePhase * 0.7) * 0.035 +
+                (hitActive ? 0.18 : 0);
             const dx = player.position.x - enemy.position.x;
             const dz = player.position.z - enemy.position.z;
             const distanceToPlayer = Math.hypot(dx, dz);
@@ -870,12 +987,37 @@ if (distanceToPlayer > (enemy.userData.isBoss ? 2.35 : 1.8)) {
                 arm.rotation.x = walkSwing * (limbIndex === 0 ? -0.38 : 0.38);
             });
 
+            // Strong forward attack pose, with a different boss stance
+            if (isAttacking) {
+                enemy.userData.walkArms.forEach((arm, limbIndex) => {
+                    arm.rotation.x = enemy.userData.isBoss
+                        ? -0.95 + limbIndex * 0.12
+                        : -0.72 + limbIndex * 0.18;
+                });
+            }
+
             enemy.lookAt(
                 player.position.x,
                 enemy.position.y,
                 player.position.z
             );
         });
+        // Animate and dispose temporary impact effects
+        for (let i = hitEffects.length - 1; i >= 0; i--) {
+            const effect = hitEffects[i];
+            effect.life--;
+            const progress = 1 - effect.life / 16;
+            effect.mesh.scale.setScalar(0.7 + progress * 1.8);
+            effect.mesh.material.opacity = effect.life / 16;
+
+            if (effect.life <= 0) {
+                scene.remove(effect.mesh);
+                effect.mesh.geometry.dispose();
+                effect.mesh.material.dispose();
+                hitEffects.splice(i, 1);
+            }
+        }
+
         const distance = 9;
 
         cameraTargetPosition.set(
@@ -910,7 +1052,8 @@ if (distanceToPlayer > (enemy.userData.isBoss ? 2.35 : 1.8)) {
                 if (Math.hypot(dx, dz) < 1.5) {
                     const damage = enemy.userData.isBoss ? 15 : 25;
                     enemy.userData.health -= damage;
-                    enemy.userData.hitUntil = performance.now() + 180;                    hit = true;
+                    enemy.userData.hitUntil = performance.now() + 180;
+            spawnHitEffect(enemy);                    hit = true;
 
                     if (enemy.userData.health <= 0) {
                         scene.remove(enemy);
