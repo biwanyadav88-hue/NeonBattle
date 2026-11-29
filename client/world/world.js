@@ -589,7 +589,92 @@ export function createWorld(container) {
     const bossHealth = document.getElementById("bossHealth");
     const bossHealthFill = document.getElementById("bossHealthFill");
     const bossHealthText = document.getElementById("bossHealthText");
+    // COMBAT UPGRADE - PLAYER HEALTH
+    const healthDisplay = document.getElementById("healthDisplay");
+    const maxPlayerHealth = 100;
+    let playerHealth = maxPlayerHealth;
+    let nextPlayerDamageAt = 0;
+    let gameOver = false;
 
+    const healthTrack = document.createElement("div");
+    healthTrack.style.cssText =
+        "width:160px;height:9px;background:#35151f;" +
+        "border:1px solid #ff456b;border-radius:8px;" +
+        "overflow:hidden;margin-top:5px;";
+
+    const healthFill = document.createElement("div");
+    healthFill.style.cssText =
+        "width:100%;height:100%;background:#42ff9b;" +
+        "transition:width .18s,background .18s;";
+    healthTrack.appendChild(healthFill);
+
+    if (healthDisplay) {
+        healthDisplay.textContent = "HEALTH: 100";
+        healthDisplay.insertAdjacentElement("afterend", healthTrack);
+    }
+
+    const damageOverlay = document.createElement("div");
+    damageOverlay.style.cssText =
+        "position:fixed;inset:0;z-index:9998;" +
+        "pointer-events:none;background:transparent;" +
+        "transition:background .12s;";
+    document.body.appendChild(damageOverlay);
+
+    const gameOverOverlay = document.createElement("div");
+    gameOverOverlay.style.cssText =
+        "position:fixed;inset:0;z-index:10000;" +
+        "display:none;align-items:center;justify-content:center;" +
+        "flex-direction:column;text-align:center;padding:24px;" +
+        "background:rgba(5,0,12,.96);color:white;font-family:Arial;";
+
+    const defeatTitle = document.createElement("h1");
+    defeatTitle.textContent = "YOU WERE DEFEATED";
+    defeatTitle.style.color = "#ff315a";
+
+    const defeatMessage = document.createElement("p");
+    defeatMessage.textContent = "Your health reached zero.";
+
+    const restartButton = document.createElement("button");
+    restartButton.textContent = "RESTART GAME";
+    restartButton.style.cssText =
+        "padding:14px 30px;background:#a90035;color:white;" +
+        "border:1px solid #ff426d;border-radius:8px;font-size:16px;";
+
+    restartButton.addEventListener("click", () => location.reload());
+
+    gameOverOverlay.append(defeatTitle, defeatMessage, restartButton);
+    document.body.appendChild(gameOverOverlay);
+
+    function updatePlayerHealth() {
+        if (healthDisplay) {
+            healthDisplay.textContent = "HEALTH: " + playerHealth;
+            healthDisplay.style.color =
+                playerHealth <= 30 ? "#ff315a" : "#ffffff";
+        }
+        healthFill.style.width =
+            (playerHealth / maxPlayerHealth * 100) + "%";
+        healthFill.style.background =
+            playerHealth <= 30 ? "#ff315a" : "#42ff9b";
+    }
+
+    function damagePlayer(amount) {
+        if (gameOver) return;
+        playerHealth = Math.max(0, playerHealth - amount);
+        updatePlayerHealth();
+
+        damageOverlay.style.background = "rgba(255,20,55,.28)";
+        setTimeout(() => {
+            damageOverlay.style.background = "transparent";
+        }, 150);
+
+        if (playerHealth <= 0) {
+            gameOver = true;
+            if (waveDisplay) waveDisplay.textContent = "YOU WERE DEFEATED";
+            gameOverOverlay.style.display = "flex";
+        }
+    }
+
+    updatePlayerHealth();
     let wavePhase = "zombies";
     let currentBoss = null;
     let nextWaveAt = 0;
@@ -679,6 +764,7 @@ let joystickY = 0;
 
     // Game loop
     function animate() {
+        if (gameOver) return;
         requestAnimationFrame(animate);
 
         const speed = 0.12;
@@ -748,12 +834,25 @@ if (joystickX !== 0 || joystickY !== 0) {
             // Subtle zombie movement animation
             enemy.position.y = Math.abs(Math.sin(zombiePhase)) * 0.045;
             enemy.rotation.z = Math.sin(zombiePhase * 0.7) * 0.035;
-
+            if (enemy.userData.hitUntil &&
+                performance.now() < enemy.userData.hitUntil) {
+                enemy.rotation.z += 0.18;
+            }
             const dx = player.position.x - enemy.position.x;
             const dz = player.position.z - enemy.position.z;
             const distanceToPlayer = Math.hypot(dx, dz);
+            // Zombie and boss attacks
+            const attackNow = performance.now();
+            const attackRange = enemy.userData.isBoss ? 2.5 : 1.95;
+            const isAttacking = distanceToPlayer <= attackRange;
 
-            if (distanceToPlayer > 1.8) {
+            if (isAttacking && !gameOver &&
+                attackNow >= nextPlayerDamageAt) {
+                damagePlayer(enemy.userData.isBoss ? 18 : 8);
+                nextPlayerDamageAt =
+                    attackNow + (enemy.userData.isBoss ? 1200 : 850);
+            }
+if (distanceToPlayer > (enemy.userData.isBoss ? 2.35 : 1.8)) {
                 enemy.position.x += (dx / distanceToPlayer) * enemy.userData.speed;
                 enemy.position.z += (dz / distanceToPlayer) * enemy.userData.speed;
             }
@@ -811,7 +910,7 @@ if (joystickX !== 0 || joystickY !== 0) {
                 if (Math.hypot(dx, dz) < 1.5) {
                     const damage = enemy.userData.isBoss ? 15 : 25;
                     enemy.userData.health -= damage;
-                    hit = true;
+                    enemy.userData.hitUntil = performance.now() + 180;                    hit = true;
 
                     if (enemy.userData.health <= 0) {
                         scene.remove(enemy);
@@ -908,6 +1007,7 @@ if (joystickX !== 0 || joystickY !== 0) {
     animate();
 
     function shoot() {
+        if (gameOver) return;
         const direction = new THREE.Vector3(
             Math.sin(cameraYaw),
             0,
