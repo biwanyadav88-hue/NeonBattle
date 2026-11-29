@@ -1031,3 +1031,95 @@ html, body {
         transform: translate(-50%, -50%) rotate(90deg);
     }
 }
+
+/* FIX MENU BUTTON CLICK HANDLING */
+.menu-grid {
+    pointer-events: none !important;
+    z-index: 2 !important;
+}
+
+.menu-grid button {
+    pointer-events: auto !important;
+    z-index: 3 !important;
+}
+
+.menu-start {
+    pointer-events: auto !important;
+    z-index: 4 !important;
+    cursor: pointer;
+}
+
+/* FIX MENU BUTTON CLICK HANDLING */
+.menu-grid {
+    pointer-events: none !important;
+    z-index: 2 !important;
+}
+
+.menu-grid button {
+    pointer-events: auto !important;
+    z-index: 3 !important;
+}
+
+.menu-start {
+    pointer-events: auto !important;
+    z-index: 4 !important;
+    cursor: pointer;
+}
+
+/* TEMPORARY MENU HITBOX DEBUG */
+.menu-start,
+.menu-grid button {
+    opacity: 0.35 !important;
+    background: #ff0000 !important;
+    border: 2px solid white !important;
+}
+
+/* FINAL MENU HITBOX ALIGNMENT */
+.menu-start {
+    position: absolute !important;
+    left: 4% !important;
+    top: 37.5% !important;
+    width: 33% !important;
+    height: 11% !important;
+    opacity: 0.01 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: transparent !important;
+    pointer-events: auto !important;
+    z-index: 10 !important;
+}
+
+.menu-grid {
+    position: absolute !important;
+    inset: 0 !important;
+    pointer-events: none !important;
+    z-index: 9 !important;
+}
+
+.menu-grid button {
+    position: absolute !important;
+    left: 4% !important;
+    width: 27.5% !important;
+    height: 7.5% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 0.01 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: transparent !important;
+    pointer-events: auto !important;
+    z-index: 10 !important;
+}
+
+.menu-grid button:nth-child(1) { top: 49.5% !important; }
+.menu-grid button:nth-child(2) { top: 57.5% !important; }
+.menu-grid button:nth-child(3) { top: 65.7% !important; }
+.menu-grid button:nth-child(4) { top: 73.7% !important; }
+.menu-grid button:nth-child(5) { top: 81.7% !important; }
+
+.menu-grid button span {
+    display: none !important;
+}
