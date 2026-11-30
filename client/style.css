@@ -1129,7 +1129,7 @@ html, body {
 #centerCrosshair {
     position: absolute;
     left: 50%;
-    top: 50%;
+    top: 46%;
     width: 30px;
     height: 30px;
     transform: translate(-50%, -50%);
