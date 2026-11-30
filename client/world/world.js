@@ -1,6 +1,88 @@
 import * as THREE from "../vendor/three.module.js";
+import { GLTFLoader } from "../vendor/loaders/GLTFLoader.js";
+import { clone as cloneSkinned } from "../vendor/utils/SkeletonUtils.js";
+
 
 export function createWorld(container) {
+    // GLB character loading and animation
+    const characterLoader = new GLTFLoader();
+    const characterTemplates = new Map();
+    const characterMixers = [];
+    const animationClock = new THREE.Clock();
+
+    function getCharacterTemplate(type) {
+        if (!characterTemplates.has(type)) {
+            const files = {
+                soldier: "soldier.glb",
+                zombie: "zombie.glb",
+                boss: "boss.glb"
+            };
+            const url = new URL("../assets/characters/" + files[type], import.meta.url).href;
+            const promise = characterLoader.loadAsync(url).catch(error => {
+                characterTemplates.delete(type);
+                throw error;
+            });
+            characterTemplates.set(type, promise);
+        }
+        return characterTemplates.get(type);
+    }
+
+    function setCharacterAnimation(target, state) {
+        const actions = target.userData.characterActions;
+        if (!actions) return;
+        const action = actions[state] || actions.idle || actions.walk;
+        if (!action || target.userData.activeCharacterAction === action) return;
+        const previous = target.userData.activeCharacterAction;
+        if (previous) previous.fadeOut(0.18);
+        action.reset().fadeIn(0.18).play();
+        target.userData.activeCharacterAction = action;
+    }
+
+    function attachCharacterModel(type, target, fallbackParts, targetHeight) {
+        getCharacterTemplate(type).then(gltf => {
+            if (!target.parent) return;
+
+            const model = cloneSkinned(gltf.scene);
+            const bounds = new THREE.Box3().setFromObject(model);
+            const size = new THREE.Vector3();
+            bounds.getSize(size);
+
+            if (size.y <= 0.001) throw new Error("Invalid model height: " + type);
+
+            model.scale.setScalar(targetHeight / size.y);
+
+            const fitted = new THREE.Box3().setFromObject(model);
+            const center = new THREE.Vector3();
+            fitted.getCenter(center);
+
+            model.position.set(-center.x, -fitted.min.y, -center.z);
+            target.add(model);
+
+            const mixer = new THREE.AnimationMixer(model);
+            const clips = gltf.animations || [];
+
+            function findAction(pattern) {
+                const clip = clips.find(item => pattern.test(item.name));
+                return clip ? mixer.clipAction(clip) : null;
+            }
+
+            target.userData.characterActions = {
+                idle: findAction(/idle/i),
+                walk: findAction(/walk|run/i),
+                attack: findAction(/attack|bite|scream/i)
+            };
+
+            characterMixers.push({target, mixer});
+            fallbackParts.forEach(part => { part.visible = false; });
+            setCharacterAnimation(target, "idle");
+
+            console.log("Loaded character:", type, clips.map(c => c.name));
+        }).catch(error => {
+            console.warn("Character loading failed; using fallback:", type, error);
+        });
+    }
+
+
     const scene = new THREE.Scene();
 
     scene.background = new THREE.Color(0x160727);
@@ -466,7 +548,10 @@ export function createWorld(container) {
         armor, -0.48, 1.55, 0.08
     );
 
-    // Detailed zombie and boss characters
+        const playerFallbackParts = [...player.children];
+    attachCharacterModel("soldier", player, playerFallbackParts, 2.45);
+
+// Detailed zombie and boss characters
     const enemies = [];
     const hitEffects = [];
 
@@ -695,8 +780,10 @@ export function createWorld(container) {
             );
         }
 
+        const zombieFallbackParts = [...zombie.children];
         scene.add(zombie);
         enemies.push(zombie);
+        attachCharacterModel(isBoss ? "boss" : "zombie", zombie, zombieFallbackParts, 2.15);
 
         return zombie;
     }
@@ -883,6 +970,16 @@ let joystickY = 0;
     function animate() {
         if (gameOver) return;
         requestAnimationFrame(animate);
+        const frameDelta = Math.min(animationClock.getDelta(), 0.05);
+        for (let i = characterMixers.length - 1; i >= 0; i--) {
+            const entry = characterMixers[i];
+            if (!entry.target.parent) {
+                entry.mixer.stopAllAction();
+                characterMixers.splice(i, 1);
+            } else {
+                entry.mixer.update(frameDelta);
+            }
+        }
 
         const speed = 0.12;
 
@@ -943,7 +1040,9 @@ if (joystickX !== 0 || joystickY !== 0) {
             rightArm.rotation.x = 0;
         }
 
-        // Enemy chase system
+                setCharacterAnimation(player, isMoving ? "walk" : "idle");
+
+// Enemy chase system
         enemies.forEach((enemy, index) => {
             const zombieTime = performance.now() * 0.006;
             const zombiePhase = zombieTime + index * 1.7;
@@ -962,6 +1061,7 @@ if (joystickX !== 0 || joystickY !== 0) {
             const attackNow = performance.now();
             const attackRange = enemy.userData.isBoss ? 2.5 : 1.95;
             const isAttacking = distanceToPlayer <= attackRange;
+            setCharacterAnimation(enemy, isAttacking ? "attack" : "walk");
 
             if (isAttacking && !gameOver &&
                 attackNow >= nextPlayerDamageAt) {
