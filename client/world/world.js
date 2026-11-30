@@ -410,7 +410,7 @@ export function createWorld(container) {
         armor, 0.57, 1.67, 0
     );
 
-    // Arms and gloves
+    // Rounded soldier arms, joints and gloves
     const leftArm = new THREE.Group();
     leftArm.position.set(-0.59, 1.62, 0);
     player.add(leftArm);
@@ -419,25 +419,53 @@ export function createWorld(container) {
     rightArm.position.set(0.59, 1.62, 0);
     player.add(rightArm);
 
-    for (const arm of [leftArm, rightArm]) {
+    for (const [arm, side] of [[leftArm, -1], [rightArm, 1]]) {
+        // Rounded upper sleeve
         soldierPart(
-            new THREE.BoxGeometry(0.25, 0.48, 0.3),
-            cloth, 0, -0.28, 0, arm
+            new THREE.CapsuleGeometry(0.135, 0.34, 5, 12),
+            cloth, 0, -0.29, 0, arm
         );
 
+        // Elbow joint and protective pad
         soldierPart(
-            new THREE.SphereGeometry(0.16, 10, 8),
-            armor, 0, -0.52, 0, arm
+            new THREE.SphereGeometry(0.125, 16, 12),
+            armor, 0, -0.55, -0.015, arm
         );
 
+        // Rounded forearm
         soldierPart(
-            new THREE.BoxGeometry(0.23, 0.4, 0.25),
-            cloth, 0, -0.76, -0.04, arm
+            new THREE.CapsuleGeometry(0.105, 0.34, 5, 12),
+            cloth, 0, -0.78, -0.035, arm
         );
 
+        // Wrist cuff
         soldierPart(
-            new THREE.SphereGeometry(0.13, 10, 8),
-            darkArmor, 0, -0.99, -0.1, arm
+            new THREE.SphereGeometry(0.087, 14, 10),
+            darkArmor, 0, -1.00, -0.07, arm
+        );
+
+        // Gloved palm
+        soldierPart(
+            new THREE.SphereGeometry(0.105, 14, 12),
+            darkArmor, 0, -1.105, -0.13, arm
+        );
+
+        // Rounded fingers
+        for (let finger = 0; finger < 4; finger++) {
+            soldierPart(
+                new THREE.CapsuleGeometry(0.018, 0.055, 3, 8),
+                darkArmor,
+                (finger - 1.5) * 0.045,
+                -1.18,
+                -0.17,
+                arm
+            );
+        }
+
+        // Thumb
+        soldierPart(
+            new THREE.SphereGeometry(0.045, 10, 8),
+            darkArmor, side * 0.085, -1.12, -0.12, arm
         );
     }
 
@@ -489,30 +517,6 @@ export function createWorld(container) {
     soldierPart(
         new THREE.BoxGeometry(0.2, 0.24, 0.18),
         darkArmor, 0.48, 0.96, -0.2
-    );
-
-    // Decorative game rifle model
-    const rifle = new THREE.Group();
-    player.add(rifle);
-
-    soldierPart(
-        new THREE.BoxGeometry(0.14, 0.15, 0.85),
-        darkArmor, 0.22, 1.34, -0.56, rifle
-    );
-
-    soldierPart(
-        new THREE.BoxGeometry(0.07, 0.07, 0.55),
-        metal, 0.22, 1.35, -1.18, rifle
-    );
-
-    soldierPart(
-        new THREE.BoxGeometry(0.13, 0.28, 0.16),
-        armor, 0.22, 1.13, -0.38, rifle
-    );
-
-    soldierPart(
-        new THREE.BoxGeometry(0.08, 0.17, 0.12),
-        neon, 0.22, 1.42, -0.58, rifle
     );
 
     player.position.set(0, 0, 8);
